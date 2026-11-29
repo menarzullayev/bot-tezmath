@@ -1,22 +1,18 @@
-"""Import/boot smoke checks for the notification worker (aio-pika, asyncpg, httpx)."""
+"""Import/boot smoke checks for the notification worker (aio-pika, asyncpg, aiohttp)."""
 
 import json
 import os
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
 os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("BOT_TOKEN", "123456:fake-token")
 
-import httpx  # noqa: E402
 import pytest  # noqa: E402
 import worker  # noqa: E402
-
-
-def _patched_client(handler):
-    real_client = httpx.AsyncClient
-    transport = httpx.MockTransport(handler)
-    return patch.object(worker.httpx, "AsyncClient", lambda **kw: real_client(transport=transport, **kw))
+from aiohttp import web  # noqa: E402
+from aiohttp.test_utils import TestServer  # noqa: E402
 
 
 def test_worker_exposes_queue_and_consumer():
@@ -25,25 +21,34 @@ def test_worker_exposes_queue_and_consumer():
     assert worker.TELEGRAM_API.endswith("/bot" + os.environ["BOT_TOKEN"])
 
 
+@asynccontextmanager
+async def _telegram(status, payload):
+    """A local stand-in for api.telegram.org; yields the list of received requests."""
+    seen = []
+
+    async def handler(request):
+        seen.append({"url": str(request.url), "body": await request.json()})
+        return web.json_response(payload, status=status)
+
+    app = web.Application()
+    app.router.add_route("*", "/{tail:.*}", handler)
+    async with TestServer(app) as server:
+        with patch.object(worker, "TELEGRAM_API", str(server.make_url("/bot1:t"))):
+            yield seen
+
+
 @pytest.mark.asyncio
 async def test_send_message_posts_to_telegram():
-    seen = {}
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen["url"] = str(request.url)
-        seen["body"] = json.loads(request.content)
-        return httpx.Response(200, json={"ok": True})
-
-    with _patched_client(handler):
+    async with _telegram(200, {"ok": True}) as seen:
         assert await worker.send_message(42, "hi") is True
 
-    assert seen["url"].endswith("/sendMessage")
-    assert seen["body"]["chat_id"] == 42
+    assert seen[0]["url"].endswith("/sendMessage")
+    assert seen[0]["body"]["chat_id"] == 42
 
 
 @pytest.mark.asyncio
 async def test_send_message_reports_failure_status():
-    with _patched_client(lambda request: httpx.Response(403, json={"ok": False})):
+    async with _telegram(403, {"ok": False}):
         assert await worker.send_message(42, "hi") is False
 
 

@@ -4,8 +4,8 @@ import logging
 from functools import lru_cache
 
 import aio_pika
+import aiohttp
 import asyncpg
-import httpx
 from pydantic_settings import BaseSettings
 
 logging.basicConfig(level=logging.INFO)
@@ -44,15 +44,18 @@ async def get_pool() -> asyncpg.Pool:
 
 
 async def send_message(telegram_id: int, text: str) -> bool:
-    async with httpx.AsyncClient(timeout=10) as client:
+    timeout = aiohttp.ClientTimeout(total=None, connect=10, sock_read=10)
+    async with aiohttp.ClientSession(timeout=timeout, trust_env=True) as client:
         try:
-            r = await client.post(
+            async with client.post(
                 f"{TELEGRAM_API}/sendMessage",
                 json={"chat_id": telegram_id, "text": text, "parse_mode": "Markdown"},
-            )
-            return r.status_code == 200
+                allow_redirects=False,
+            ) as r:
+                return r.status == 200
         except Exception as e:
-            logger.warning(f"Send failed for {telegram_id}: {e}")
+            # some aiohttp errors print the request URL, which holds the bot token
+            logger.warning(f"Send failed for {telegram_id}: {str(e).replace(settings.bot_token, '***')}")
             return False
 
 

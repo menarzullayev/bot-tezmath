@@ -1,6 +1,7 @@
+import json
 import logging
 
-import httpx
+import aiohttp
 
 from config import get_settings
 
@@ -18,14 +19,21 @@ async def create_payment_order(
     period: str,
 ) -> dict | None:
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            resp = await client.post(
+        timeout = aiohttp.ClientTimeout(total=None, connect=10, sock_read=10)
+        async with (
+            # service-to-service call inside the compose network
+            aiohttp.ClientSession(timeout=timeout, trust_env=True) as client,
+            client.post(
                 f"{PAYMENT_SERVICE_URL}/api/v1/orders",
                 json={"user_id": user_id, "method": method, "amount": amount, "period": period},
                 headers={"X-Internal-Key": settings.internal_api_key},
-            )
-            resp.raise_for_status()
-            return resp.json()
+                allow_redirects=False,
+            ) as resp,
+        ):
+            if not 200 <= resp.status < 300:
+                raise RuntimeError(f"HTTP {resp.status}")
+            body = await resp.read()
+            return json.loads(body)
     except Exception as e:
         logger.error(f"Payment service error: {e}")
         return None
