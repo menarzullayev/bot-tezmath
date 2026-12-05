@@ -5,4 +5,4 @@ pydantic-settings==2.16.3
 aio-pika==10.2.3
 PyJWT==2.15.1
 python-multipart==0.0.34
-sentry-sdk==3.0.1
+sentry-sdk==3.0.2
