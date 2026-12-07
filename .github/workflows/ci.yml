@@ -54,10 +54,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-          cache: pip
 
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Install dependencies
-        run: pip install -r services/bot-gateway/requirements.txt pytest pytest-asyncio pytest-cov
+        run: |
+          uv sync --frozen --project services/bot-gateway
+          echo "$PWD/services/bot-gateway/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Run migrations
         run: psql postgresql://postgres:postgres@localhost:5432/tezmath_test -f database/migrations/001_initial.sql
@@ -87,9 +89,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-          cache: pip
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Install dependencies
-        run: pip install -r services/ai-solver/requirements.txt pytest pytest-asyncio
+        run: |
+          uv sync --frozen --project services/ai-solver
+          echo "$PWD/services/ai-solver/.venv/bin" >> "$GITHUB_PATH"
       - name: Run tests
         env:
           ANTHROPIC_API_KEY: fake_key
