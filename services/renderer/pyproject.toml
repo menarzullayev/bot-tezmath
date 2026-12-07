@@ -1,0 +1,22 @@
+[project]
+name = "tezmath-renderer"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn[standard]==0.55.0",
+    "matplotlib==3.11.2",
+    "boto3==1.44.13",
+    "pydantic-settings==2.16.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "httpx==0.28.1",
+]
+
+[tool.uv]
+package = false

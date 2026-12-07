@@ -38,7 +38,7 @@ tezmath/
 ## Quick Start (Dev mode — no Docker needed)
 
 ### Requirements
-- Python 3.12+
+- Python 3.14 and [uv](https://docs.astral.sh/uv/)
 - Telegram Bot Token ([@BotFather](https://t.me/BotFather))
 - Anthropic API Key ([console.anthropic.com](https://console.anthropic.com))
 
@@ -47,12 +47,9 @@ tezmath/
 ```bash
 cd services/bot-gateway
 
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
+# Create the virtual environment and install the locked versions
+uv sync --frozen
+source .venv/bin/activate
 
 # Configure environment
 cp .env.example .env
