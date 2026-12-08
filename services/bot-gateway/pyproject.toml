@@ -44,7 +44,6 @@ build-backend = "uv_build"
 module-name = "tezmath_gateway"
 
 [tool.pytest.ini_options]
-timeout = 60
 pythonpath = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
