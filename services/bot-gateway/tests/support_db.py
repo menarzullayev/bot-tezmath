@@ -4,6 +4,7 @@ DATABASE_URL names the backend (SQLite temp file when unset). The shared Postgre
 servers are used only through their own database (0008.50).
 """
 
+import asyncio
 import os
 import re
 from datetime import datetime
@@ -21,6 +22,18 @@ from tezmath_gateway.shared.schema import metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 _DATETIME = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+
+
+def create_payment_transactions(url: str) -> None:
+    """Stand-in for payment's migration: `transactions` is payment's table, not this service's."""
+
+    async def run() -> None:
+        engine = create_async_engine(async_url(url), poolclass=NullPool)
+        async with engine.begin() as conn:
+            await conn.run_sync(metadata.tables["transactions"].create, checkfirst=True)
+        await engine.dispose()
+
+    asyncio.run(run())
 
 
 def migrate(url: str) -> None:

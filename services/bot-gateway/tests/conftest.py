@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import pytest_asyncio
 
-from support_db import migrate, reset_schema
+from support_db import create_payment_transactions, migrate, reset_schema
 from tezmath_gateway.modules.rate_limit.infrastructure import limiter
 from tezmath_gateway.shared.config import get_settings
 from tezmath_gateway.shared.db import dispose_engine
@@ -24,5 +24,7 @@ async def db(tmp_path, monkeypatch):
     await dispose_engine()
     await reset_schema(url)
     await asyncio.to_thread(migrate, url)
+    # payment owns transactions; create it as its migration would (tests only)
+    await asyncio.to_thread(create_payment_transactions, url)
     yield url
     await dispose_engine()

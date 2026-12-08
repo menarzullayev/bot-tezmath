@@ -17,6 +17,8 @@ from tezmath_gateway.shared.db import async_url
 from tezmath_gateway.shared.schema import metadata
 
 VERSION_TABLE = "alembic_version_gateway"
+# Each table has one owner: payment creates `transactions`, this service only reads and writes it.
+NOT_MANAGED = {"transactions"}
 
 config = context.config
 _DEFAULT_SQLITE = "sqlite:///tezmath.db"
@@ -27,10 +29,15 @@ config.set_main_option("sqlalchemy.url", _URL.replace("%", "%%"))
 target_metadata = metadata
 
 
+def include_object(obj: object, name: str | None, type_: str, *_args: object) -> bool:
+    return not (type_ == "table" and name in NOT_MANAGED)
+
+
 def _run_sync(connection: Connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
+        include_object=include_object,
         version_table=VERSION_TABLE,
         render_as_batch=connection.dialect.name == "sqlite",
     )
@@ -53,6 +60,7 @@ if context.is_offline_mode():
     context.configure(
         url=_URL,
         target_metadata=target_metadata,
+        include_object=include_object,
         version_table=VERSION_TABLE,
         literal_binds=True,
         render_as_batch=_URL.startswith("sqlite"),

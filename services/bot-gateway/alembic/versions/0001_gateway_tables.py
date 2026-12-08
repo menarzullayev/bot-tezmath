@@ -1,7 +1,9 @@
-"""Gateway tables: users (owned here), solutions, transactions, chat_messages (0008.45).
+"""Gateway tables: users (owned here), solutions, chat_messages (0008.45).
 
-Create-if-missing: a database that already has a table (the legacy SQLite schema, or payment's
-transactions table) keeps its rows and columns. Downgrade does nothing, so no data is dropped.
+`transactions` belongs to the payment service and is never created here (alembic/env.py).
+
+Create-if-missing: a database that already has a table (the legacy SQLite schema) keeps its
+rows and columns. Downgrade does nothing, so no data is dropped.
 
 Revision ID: 0001
 Revises:
@@ -57,24 +59,6 @@ def upgrade() -> None:
         sa.Column("rating", sa.Integer, nullable=True),
         sa.Column("created_at", sa.DateTime, nullable=False),
         indexes=(("idx_solutions_user_created", ["user_id", "created_at"]),),
-    )
-    _create_missing(
-        "transactions",
-        sa.Column("id", sa.String(64), primary_key=True),
-        sa.Column("user_id", _PK, sa.ForeignKey("users.id"), nullable=False),
-        sa.Column("amount", sa.Integer, nullable=False),
-        sa.Column("method", sa.String(32), nullable=False),
-        sa.Column("status", sa.String(32), nullable=False, server_default="pending"),
-        sa.Column("period", sa.String(16), nullable=False, server_default="monthly"),
-        sa.Column("payme_id", sa.Text, nullable=True),
-        sa.Column("cancel_time", sa.DateTime, nullable=True),
-        sa.Column("perform_time", sa.DateTime, nullable=True),
-        sa.Column("created_at", sa.DateTime, nullable=False),
-        indexes=(
-            ("idx_transactions_user_id", ["user_id"]),
-            ("idx_transactions_status", ["status"]),
-            ("idx_transactions_created_at", ["created_at"]),
-        ),
     )
     _create_missing(
         "chat_messages",

@@ -39,7 +39,8 @@ def test_adopts_legacy_sqlite_database_without_losing_rows(tmp_path, monkeypatch
     tables = {r[0] for r in after.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     after.close()
     assert rows == [(777, "Legacy User", "legacy01")]
-    assert {"solutions", "transactions", "chat_messages", "alembic_version_gateway"} <= tables
+    assert {"solutions", "chat_messages", "alembic_version_gateway"} <= tables
+    assert "transactions" not in tables  # payment owns it; gateway migrations never create it
 
 
 def test_downgrade_never_drops_data(tmp_path):
