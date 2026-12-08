@@ -1,85 +1,57 @@
-"""SQLite connection and schema for bot-gateway (replaced by SQLAlchemy in the DB PR, 0008.45)."""
+"""Async engine for bot-gateway. DATABASE_URL names the backend (0008.43); SQLite when unset."""
 
-import os
+from typing import Any
 
-import aiosqlite
+from sqlalchemy import event
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-DB_PATH = os.getenv("SQLITE_PATH", "tezmath.db")
+from tezmath_gateway.shared.config import get_settings
 
-_db: aiosqlite.Connection | None = None
+_DRIVERS = {
+    "postgresql": "postgresql+asyncpg",
+    "postgres": "postgresql+asyncpg",
+    "mysql": "mysql+asyncmy",
+    "sqlite": "sqlite+aiosqlite",
+}
 
-
-async def get_db() -> aiosqlite.Connection:
-    global _db
-    if _db is None:
-        _db = await aiosqlite.connect(DB_PATH)
-        _db.row_factory = aiosqlite.Row
-        await _db.execute("PRAGMA journal_mode=WAL")
-        await _db.execute("PRAGMA foreign_keys=ON")
-        await _init_schema(_db)
-    return _db
+_engine: AsyncEngine | None = None
 
 
-async def _init_schema(db: aiosqlite.Connection) -> None:
-    await db.executescript("""
-        CREATE TABLE IF NOT EXISTS users (
-            id              INTEGER PRIMARY KEY AUTOINCREMENT,
-            telegram_id     INTEGER UNIQUE NOT NULL,
-            username        TEXT,
-            full_name       TEXT NOT NULL,
-            language        TEXT NOT NULL DEFAULT 'uz',
-            is_premium      INTEGER NOT NULL DEFAULT 0,
-            is_banned       INTEGER NOT NULL DEFAULT 0,
-            subscription_end TEXT,
-            referral_code   TEXT UNIQUE,
-            referred_by     INTEGER REFERENCES users(id),
-            created_at      TEXT NOT NULL DEFAULT (datetime('now')),
-            updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-
-        CREATE TABLE IF NOT EXISTS solutions (
-            id            INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id       INTEGER NOT NULL REFERENCES users(id),
-            input_type    TEXT NOT NULL,
-            input_text    TEXT NOT NULL DEFAULT '',
-            solution_text TEXT NOT NULL,
-            model_used    TEXT NOT NULL DEFAULT '',
-            tokens_used   INTEGER NOT NULL DEFAULT 0,
-            rating        INTEGER,
-            created_at    TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-
-        CREATE TABLE IF NOT EXISTS transactions (
-            id          TEXT PRIMARY KEY,
-            user_id     INTEGER NOT NULL REFERENCES users(id),
-            amount      INTEGER NOT NULL,
-            method      TEXT NOT NULL,
-            status      TEXT NOT NULL DEFAULT 'pending',
-            period      TEXT NOT NULL DEFAULT 'monthly',
-            created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-
-        CREATE TABLE IF NOT EXISTS chat_messages (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            chat_id     INTEGER NOT NULL,
-            user_id     INTEGER NOT NULL,
-            username    TEXT,
-            full_name   TEXT NOT NULL DEFAULT '',
-            text        TEXT,
-            has_image   INTEGER NOT NULL DEFAULT 0,
-            image_desc  TEXT,
-            file_id     TEXT,
-            created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_chat_messages_lookup
-            ON chat_messages(chat_id, created_at DESC);
-    """)
-    await db.commit()
+def async_url(raw: str) -> URL:
+    url = make_url(raw)
+    backend = url.get_backend_name()
+    driver = _DRIVERS.get(backend)
+    if driver is None:
+        raise ValueError(f"unsupported DATABASE_URL backend: {backend}")
+    return url.set(drivername=driver)
 
 
-async def close_db() -> None:
-    global _db
-    if _db:
-        await _db.close()
-        _db = None
+def resolve_database_url() -> str:
+    settings = get_settings()
+    return settings.database_url or f"sqlite:///{settings.sqlite_path}"
+
+
+def _sqlite_pragmas(dbapi_connection: Any, _record: Any) -> None:
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+async def get_engine() -> AsyncEngine:
+    global _engine
+    if _engine is None:
+        url = async_url(resolve_database_url())
+        engine = create_async_engine(url, pool_pre_ping=True)
+        if url.get_backend_name() == "sqlite":
+            event.listen(engine.sync_engine, "connect", _sqlite_pragmas)
+        _engine = engine
+    return _engine
+
+
+async def dispose_engine() -> None:
+    global _engine
+    if _engine is not None:
+        await _engine.dispose()
+        _engine = None
