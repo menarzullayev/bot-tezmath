@@ -1,43 +1,32 @@
-"""Run the real anthropic SDK client against a mock HTTP transport (request/response parsing)."""
+"""Request and response shape of the Claude solver against the SDK call (no HTTP transport).
 
-import json
+The anthropic SDK takes only its own httpx2 client for a wire-level mock, and the project
+does not add that package, so this test captures the call that the solver makes instead.
+"""
 
-import anthropic
-import httpx2
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 
 
 @pytest.mark.asyncio
-async def test_claude_solver_wire_format_against_real_sdk_client():
-    seen = {}
-
-    def handler(request: httpx2.Request) -> httpx2.Response:
-        seen["path"] = request.url.path
-        seen["body"] = json.loads(request.content)
-        return httpx2.Response(
-            200,
-            json={
-                "id": "msg_test",
-                "type": "message",
-                "role": "assistant",
-                "model": "claude-sonnet-4-6",
-                "content": [{"type": "text", "text": "Yechim: $$x = 5$$"}],
-                "stop_reason": "end_turn",
-                "stop_sequence": None,
-                "usage": {"input_tokens": 11, "output_tokens": 22},
-            },
-        )
+async def test_claude_solver_request_and_response_shape():
+    response = MagicMock()
+    response.content = [MagicMock(text="Yechim: $$x = 5$$")]
+    response.usage.input_tokens = 11
+    response.usage.output_tokens = 22
+    create = AsyncMock(return_value=response)
 
     from tezmath_ai_solver.modules.solving.infrastructure.claude import MODEL, ClaudeSolver
 
     solver = ClaudeSolver()
-    solver._client = anthropic.AsyncAnthropic(
-        api_key="test-key", http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
-    )
+    solver._client = MagicMock()
+    solver._client.messages.create = create
     result = await solver.solve("x + 3 = 8", lang="uz")
 
-    assert seen["path"] == "/v1/messages"
-    assert seen["body"]["model"] == MODEL
-    assert seen["body"]["messages"][0]["role"] == "user"
+    kwargs = create.await_args.kwargs
+    assert kwargs["model"] == MODEL
+    assert kwargs["messages"][0]["role"] == "user"
+    assert kwargs["messages"][0]["content"][-1]["type"] == "text"
     assert result.tokens_used == 33
     assert result.latex_source == "x = 5"
