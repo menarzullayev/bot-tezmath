@@ -203,9 +203,7 @@ def _is_bare_equation(line: str) -> bool:
     if re.match(r"^[=≈≤≥<>]\s*\\", s):
         return True
     has_strong = any(c[1:] in _STRONG_MATH for c in cmds)
-    if has_strong and len(prose) <= 1:
-        return True
-    return False
+    return has_strong and len(prose) <= 1
 
 
 def _degrade_to_text(expr: str) -> str:
@@ -370,8 +368,15 @@ def _render_with_latex(latex_doc: str) -> bytes:
         with open(tex_path, "w", encoding="utf-8") as f:
             f.write(latex_doc)
 
-        result = subprocess.run(
-            ["latex", "-interaction=nonstopmode", "-output-directory", tmpdir, tex_path],
+        # fixed binaries and argument lists, no shell; inputs are our own generated files
+        result = subprocess.run(  # noqa: S603
+            [  # noqa: S607
+                "latex",
+                "-interaction=nonstopmode",
+                "-output-directory",
+                tmpdir,
+                tex_path,
+            ],
             capture_output=True,
             text=True,
             timeout=30,
@@ -383,8 +388,8 @@ def _render_with_latex(latex_doc: str) -> bytes:
             raise RuntimeError(f"latex failed (no DVI):\n{result.stdout[-800:]}")
 
         png_path = f"{tmpdir}/solution.png"
-        dvipng_result = subprocess.run(
-            [
+        dvipng_result = subprocess.run(  # noqa: S603
+            [  # noqa: S607
                 "dvipng",
                 "-D",
                 str(DPI * 2),  # 2× for sharpness
@@ -467,7 +472,8 @@ def _render_pillow_fallback(solution_text: str) -> bytes:
         try:
             font = ImageFont.truetype(path, font_size)
             break
-        except Exception:
+        except Exception:  # font lookup: try the next candidate
+            logger.debug(f"font not found: {path}")
             continue
 
     y = padding

@@ -64,10 +64,10 @@ select = [
 "src/tezmath_gateway/modules/solutions/domain/prompts.py" = ["RUF001", "E501"]  # verbatim prompts
 # verbatim user-facing translations; line length kept to keep diffs reviewable
 "src/tezmath_gateway/presentation/i18n.py" = ["E501"]
+# Unicode math glyphs (Greek letters, ×, Cyrillic prose) are the intended output data
+"src/tezmath_gateway/modules/rendering/infrastructure/latex.py" = ["RUF001", "RUF003"]
 # webhook_secret is a settings field name with a dev default, not a hardcoded secret
 "src/tezmath_gateway/shared/config.py" = ["S105"]
-# shortcut: legacy LaTeX/Pillow renderer moved verbatim; its lint debt is removed in the typing pass
-"src/tezmath_gateway/modules/rendering/infrastructure/latex.py" = ["E501", "RUF001", "RUF003", "S112", "S603", "S607", "SIM103", "S110"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -77,10 +77,6 @@ explicit_package_bases = true
 mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
-[[tool.mypy.overrides]]
-# shortcut: latex.py is untyped legacy code moved verbatim; removed in the typing pass
-module = ["tezmath_gateway.modules.rendering.infrastructure.latex"]
-ignore_errors = true
 
 [tool.importlinter]
 root_packages = ["tezmath_gateway"]
