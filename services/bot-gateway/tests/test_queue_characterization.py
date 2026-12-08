@@ -2,7 +2,7 @@
 
 import base64
 
-from services import queue_producer
+from tezmath_gateway.modules.solutions.domain import prompts as queue_producer
 
 
 def test_build_messages_without_history_sends_only_current_text():

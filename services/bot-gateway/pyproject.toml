@@ -3,13 +3,13 @@ name = "tezmath-bot-gateway"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "python-telegram-bot[webhooks]==22.8",
+    "aiogram==3.34.0",
     "anthropic==2.14.0",
     "aiosqlite==0.22.1",
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     "aiohttp==3.14.5",
     "python-json-logger==4.2.0",
-    "redis==8.2.0",
+    "redis==5.3.1",
     "asyncpg==0.32.0",
     "matplotlib>=3.11.2",
 ]
@@ -19,14 +19,24 @@ dev = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "diff-cover==12.0.0",
+    "import-linter==2.*",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_gateway"
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
@@ -41,23 +51,15 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
-# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
-"src/config.py" = ["S105"]
-"src/database/queries.py" = ["E501", "S110", "S311", "SIM105"]
-"src/handlers/callbacks/menu_callback.py" = ["RUF001"]
-"src/handlers/callbacks/payment_callback.py" = ["E501"]
-"src/handlers/callbacks/rating_callback.py" = ["S110", "SIM105"]
-"src/handlers/commands/history.py" = ["RUF001"]
-"src/handlers/commands/premium.py" = ["RUF001"]
-"src/handlers/commands/profile.py" = ["RUF001"]
-"src/handlers/commands/settings.py" = ["RUF001"]
-"src/handlers/messages/photo_handler.py" = ["RUF001"]
-"src/middleware/i18n.py" = ["E501"]
-"src/middleware/rate_limit.py" = ["DTZ011", "S110"]
-"src/services/queue_producer.py" = ["E501", "RUF001"]
-"src/services/render_solution.py" = ["RUF001", "RUF003", "S112", "S603", "S607", "SIM103"]
-"tests/test_boot.py" = ["E501", "RUF100"]
-"tests/test_rate_limiter.py" = ["RUF059"]
+# Cyrillic uz/ru user-facing text is intentional (RUF001 flags look-alike characters)
+"src/tezmath_gateway/presentation/**" = ["RUF001", "E501"]
+"src/tezmath_gateway/modules/solutions/domain/prompts.py" = ["RUF001", "E501"]  # verbatim prompts
+# verbatim user-facing translations; line length kept to keep diffs reviewable
+"src/tezmath_gateway/presentation/i18n.py" = ["E501"]
+# webhook_secret is a settings field name with a dev default, not a hardcoded secret
+"src/tezmath_gateway/shared/config.py" = ["S105"]
+# shortcut: legacy LaTeX/Pillow renderer moved verbatim; its lint debt is removed in the typing pass
+"src/tezmath_gateway/modules/rendering/infrastructure/latex.py" = ["E501", "RUF001", "RUF003", "S112", "S603", "S607", "SIM103", "S110"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -65,22 +67,71 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
-ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
 
-# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
 [[tool.mypy.overrides]]
-module = [
-    "config",
-    "database",
-    "database.*",
-    "handlers",
-    "handlers.*",
-    "keyboards",
-    "keyboards.*",
-    "main",
-    "middleware",
-    "middleware.*",
-    "services",
-    "services.*",
-]
+# shortcut: latex.py is untyped legacy code moved verbatim; removed in the typing pass
+module = ["tezmath_gateway.modules.rendering.infrastructure.latex"]
 ignore_errors = true
+
+[tool.importlinter]
+root_packages = ["tezmath_gateway"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure, presentation or runtime"
+type = "forbidden"
+source_modules = [
+    "tezmath_gateway.modules.users.domain",
+    "tezmath_gateway.modules.solutions.domain",
+    "tezmath_gateway.modules.premium.domain",
+    "tezmath_gateway.modules.chat.domain",
+    "tezmath_gateway.modules.rate_limit.domain",
+    "tezmath_gateway.modules.rendering.domain",
+    "tezmath_gateway.modules.admin.domain",
+    "tezmath_gateway.modules.notifications.domain",
+]
+forbidden_modules = [
+    "tezmath_gateway.modules.users.application",
+    "tezmath_gateway.modules.users.infrastructure",
+    "tezmath_gateway.modules.solutions.application",
+    "tezmath_gateway.modules.solutions.infrastructure",
+    "tezmath_gateway.modules.premium.application",
+    "tezmath_gateway.modules.premium.infrastructure",
+    "tezmath_gateway.modules.chat.infrastructure",
+    "tezmath_gateway.modules.rate_limit.infrastructure",
+    "tezmath_gateway.modules.rendering.infrastructure",
+    "tezmath_gateway.modules.admin.infrastructure",
+    "tezmath_gateway.modules.notifications.infrastructure",
+    "tezmath_gateway.presentation",
+    "tezmath_gateway.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure, presentation or runtime"
+type = "forbidden"
+source_modules = [
+    "tezmath_gateway.modules.users.application",
+    "tezmath_gateway.modules.solutions.application",
+]
+forbidden_modules = [
+    "tezmath_gateway.modules.users.infrastructure",
+    "tezmath_gateway.modules.solutions.infrastructure",
+    "tezmath_gateway.presentation",
+    "tezmath_gateway.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "Presentation does not depend on infrastructure or runtime"
+type = "forbidden"
+source_modules = ["tezmath_gateway.presentation"]
+forbidden_modules = [
+    "tezmath_gateway.modules.users.infrastructure",
+    "tezmath_gateway.modules.solutions.infrastructure",
+    "tezmath_gateway.modules.premium.infrastructure",
+    "tezmath_gateway.modules.chat.infrastructure",
+    "tezmath_gateway.modules.rate_limit.infrastructure",
+    "tezmath_gateway.modules.rendering.infrastructure",
+    "tezmath_gateway.modules.admin.infrastructure",
+    "tezmath_gateway.modules.notifications.infrastructure",
+    "tezmath_gateway.runtime",
+]

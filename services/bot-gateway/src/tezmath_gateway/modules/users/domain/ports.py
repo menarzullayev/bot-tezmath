@@ -1,0 +1,13 @@
+from typing import Any, Protocol
+
+
+class UserStore(Protocol):
+    async def get_or_create(
+        self, *, telegram_id: int, username: str | None, full_name: str
+    ) -> dict[str, Any]: ...
+
+    async def set_language(self, user_id: int, lang: str) -> None: ...
+
+    async def apply_referral(self, user_id: int, ref_code: str) -> None: ...
+
+    async def ban(self, telegram_id: int) -> None: ...
