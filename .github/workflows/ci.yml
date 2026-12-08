@@ -34,7 +34,7 @@ jobs:
       import-linter: true
       deptry: true
       coverage-source: src
-      diff-cover-min: 0
+      diff-cover-min: 80
       required-files: false
       fluent-check: false
       # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it

@@ -11,15 +11,19 @@ from aio_pika.abc import AbstractIncomingMessage
 from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
 from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
 from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import render_latex
+from tezmath_ai_solver.runtime import health
+from tezmath_ai_solver.shared import observability
 from tezmath_ai_solver.shared.config import get_settings
 from tezmath_ai_solver.shared.db import get_pool
 
+observability.configure_logging()
 logger = logging.getLogger(__name__)
 
 SOLVER_QUEUE = "solver.tasks"
 
 
 settings = get_settings()
+observability.init_sentry(settings.sentry_dsn)
 # GPT-4o and Gemini providers never existed in this repo; their optional branch was dead code
 solver = FallbackSolver([ClaudeSolver()])
 
@@ -116,9 +120,12 @@ async def process_task(message: AbstractIncomingMessage) -> None:
 
 
 async def main() -> None:
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-    )
+    runner = await health.serve(settings.health_port)
+    heartbeat = None
+    if settings.hc_ping_key and settings.hc_slug:
+        heartbeat = asyncio.create_task(
+            health.heartbeat_loop(settings.hc_ping_key, settings.hc_slug)
+        )
     logger.info("AI Solver worker starting...")
 
     connection = await aio_pika.connect_robust(settings.rabbitmq_url)
@@ -129,7 +136,12 @@ async def main() -> None:
     await queue.consume(process_task)
 
     logger.info(f"Listening on queue '{SOLVER_QUEUE}'")
-    await asyncio.Future()  # run forever
+    try:
+        await asyncio.Future()  # run forever
+    finally:
+        if heartbeat is not None:
+            heartbeat.cancel()
+        await runner.cleanup()
 
 
 if __name__ == "__main__":
