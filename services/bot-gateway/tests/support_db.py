@@ -63,6 +63,12 @@ class _Result:
         return list(self._rows)
 
 
+def _sqlite_text(value: Any) -> Any:
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    return value
+
+
 def _coerce(value: Any) -> Any:
     if isinstance(value, str) and _DATETIME.match(value):
         return datetime.fromisoformat(value)
@@ -77,6 +83,9 @@ class SqlConn:
         named = re.sub(r"\?", lambda _m: f":p{next(counter)}", sql)
         values = {f"p{i}": _coerce(v) for i, v in enumerate(params)}
         engine = await get_engine()
+        if engine.dialect.name == "sqlite":
+            # sqlite3's default datetime adapter is deprecated: pass the storage format explicitly
+            values = {k: _sqlite_text(v) for k, v in values.items()}
         async with engine.begin() as conn:
             result = await conn.execute(text(named), values)
             rows = list(result.mappings().all()) if result.returns_rows else []
