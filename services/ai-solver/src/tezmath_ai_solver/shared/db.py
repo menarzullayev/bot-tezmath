@@ -1,20 +1,44 @@
-import asyncpg
+"""Engine for the ai-solver database. DATABASE_URL names the backend; the async driver is chosen
+here, so PostgreSQL, MySQL and SQLite URLs all work (0008.43)."""
+
+import sqlalchemy as sa
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from tezmath_ai_solver.shared import observability
 from tezmath_ai_solver.shared.config import get_settings
 
-_pool: asyncpg.Pool | None = None
+_DRIVERS = {
+    "postgresql": "postgresql+asyncpg",
+    "postgres": "postgresql+asyncpg",
+    "mysql": "mysql+asyncmy",
+    "sqlite": "sqlite+aiosqlite",
+}
+
+_engine: AsyncEngine | None = None
 
 
-async def get_pool() -> asyncpg.Pool:
-    global _pool
-    if _pool is None:
+def async_url(raw: str) -> URL:
+    url = make_url(raw)
+    backend = url.get_backend_name()
+    driver = _DRIVERS.get(backend)
+    if driver is None:
+        raise ValueError(f"unsupported DATABASE_URL backend: {backend}")
+    return url.set(drivername=driver)
+
+
+async def get_engine() -> AsyncEngine:
+    global _engine
+    if _engine is None:
+        engine = create_async_engine(async_url(get_settings().database_url), pool_pre_ping=True)
         try:
-            _pool = await asyncpg.create_pool(
-                dsn=get_settings().database_url, min_size=2, max_size=10
-            )
-        except OSError, asyncpg.PostgresError:
+            async with engine.connect() as conn:
+                await conn.execute(sa.text("SELECT 1"))
+        except OSError, SQLAlchemyError:
             observability.mark_db_down()
+            await engine.dispose()
             raise
         observability.mark_db_ok()
-    return _pool
+        _engine = engine
+    return _engine
