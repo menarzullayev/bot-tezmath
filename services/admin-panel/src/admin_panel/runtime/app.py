@@ -1,18 +1,27 @@
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
+from admin_panel.runtime import probes
 from admin_panel.shared import observability
 from admin_panel.shared.config import ObservabilitySettings
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Probes live on the same event loop as uvicorn, on loopback only (0008.22).
+    runner = await probes.serve(ObservabilitySettings().probe_port)
+    yield
+    await runner.cleanup()
+
 
 observability.configure_logging()
 observability.init_sentry(ObservabilitySettings().sentry_dsn)
 
-app = FastAPI(title="TezMath Admin Panel", version="1.0.0")
+app = FastAPI(title="TezMath Admin Panel", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,15 +54,3 @@ async def count_requests(
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
-
-
-@app.get("/ready")
-async def ready() -> Response:
-    if observability.is_ready():
-        return JSONResponse({"status": "ready"})
-    return JSONResponse({"status": "not ready"}, status_code=503)
-
-
-@app.get("/metrics")
-async def metrics() -> Response:
-    return Response(generate_latest(observability.registry), media_type=CONTENT_TYPE_LATEST)

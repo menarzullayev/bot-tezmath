@@ -45,3 +45,4 @@ class ObservabilitySettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
     sentry_dsn: str = ""
+    probe_port: int = 9003
