@@ -49,8 +49,13 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
-ignore_missing_imports = true
+
 plugins = ["pydantic.mypy"]
+
+# boto3 ships no py.typed or stubs in this lock; the untyped import is accepted, nothing else is hidden
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*"]
+ignore_missing_imports = true
 
 [tool.importlinter]
 root_packages = ["tezmath_renderer"]
