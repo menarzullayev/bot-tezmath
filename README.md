@@ -2,9 +2,9 @@
 
 Enterprise-grade Telegram bot for solving math problems using AI (Claude Sonnet).
 
-[![CI](https://github.com/menarzullayev/tezmath/actions/workflows/ci.yml/badge.svg)](https://github.com/menarzullayev/tezmath/actions)
-[![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://python.org)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/menarzullayev/bot-tezmath/actions/workflows/ci.yml/badge.svg)](https://github.com/menarzullayev/bot-tezmath/actions)
+[![Python](https://img.shields.io/badge/python-3.14-blue.svg)](https://python.org)
+[![License](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
 
 ## Features
 
@@ -22,7 +22,7 @@ Enterprise-grade Telegram bot for solving math problems using AI (Claude Sonnet)
 tezmath/
 ├── services/
 │   ├── bot-gateway/      # Telegram bot (python-telegram-bot)
-│   ├── ai-solver/        # AI worker (Claude / GPT-4o / Gemini fallback)
+│   ├── ai-solver/        # AI worker (Claude)
 │   ├── renderer/         # LaTeX → PNG renderer (FastAPI + matplotlib)
 │   ├── payment/          # Payme + Click + Stars (FastAPI)
 │   ├── notification/     # Broadcast worker (RabbitMQ consumer)
@@ -106,7 +106,7 @@ Services started:
 ## Tech Stack
 
 - **Bot:** [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) v21
-- **AI:** [Anthropic Claude](https://anthropic.com) (claude-sonnet-4-6) with GPT-4o / Gemini fallback
+- **AI:** [Anthropic Claude](https://anthropic.com) (claude-sonnet-4-6)
 - **Database:** PostgreSQL (production) / SQLite (development)
 - **Queue:** RabbitMQ (aio-pika)
 - **Cache:** Redis
@@ -140,4 +140,4 @@ git push origin v1.0.0
 
 ## License
 
-MIT © [menarzullayev](https://github.com/menarzullayev)
+All rights reserved. Copyright (c) 2026 menarzullayev. No licence is granted without written consent; see [LICENSE](LICENSE).
