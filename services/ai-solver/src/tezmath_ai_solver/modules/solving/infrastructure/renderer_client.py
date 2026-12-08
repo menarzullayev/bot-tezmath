@@ -2,7 +2,7 @@ import logging
 
 import aiohttp
 
-from tezmath_ai_solver.config import get_settings
+from tezmath_ai_solver.shared.config import get_settings
 
 settings = get_settings()
 logger = logging.getLogger(__name__)

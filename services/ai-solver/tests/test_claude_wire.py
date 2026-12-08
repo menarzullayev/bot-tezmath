@@ -28,7 +28,7 @@ async def test_claude_solver_wire_format_against_real_sdk_client():
             },
         )
 
-    from tezmath_ai_solver.solvers.claude import MODEL, ClaudeSolver
+    from tezmath_ai_solver.modules.solving.infrastructure.claude import MODEL, ClaudeSolver
 
     solver = ClaudeSolver()
     solver._client = anthropic.AsyncAnthropic(

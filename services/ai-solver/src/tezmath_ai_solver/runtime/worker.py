@@ -6,26 +6,42 @@ import logging
 from typing import Any
 
 import aio_pika
-import asyncpg
 from aio_pika.abc import AbstractIncomingMessage
 
-from tezmath_ai_solver.config import get_settings
-from tezmath_ai_solver.renderer_client import render_latex
-from tezmath_ai_solver.solvers.fallback import FallbackSolver
+from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
+from tezmath_ai_solver.modules.solving.domain.result import BaseSolver
+from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
+from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import render_latex
+from tezmath_ai_solver.shared.config import Settings, get_settings
+from tezmath_ai_solver.shared.db import get_pool
 
-settings = get_settings()
 logger = logging.getLogger(__name__)
 
 SOLVER_QUEUE = "solver.tasks"
-solver = FallbackSolver()
-_pool: asyncpg.Pool | None = None
 
 
-async def get_pool() -> asyncpg.Pool:
-    global _pool
-    if _pool is None:
-        _pool = await asyncpg.create_pool(dsn=settings.database_url, min_size=2, max_size=10)
-    return _pool
+def _optional_solvers(settings: Settings) -> list[BaseSolver]:
+    found: list[BaseSolver] = []
+    if settings.openai_api_key:
+        try:
+            from tezmath_ai_solver.modules.solving.infrastructure.gpt4o import GPT4oSolver
+
+            found.append(GPT4oSolver())
+        except ImportError:
+            logger.warning("openai package not installed, GPT-4o fallback disabled")
+
+    if settings.gemini_api_key:
+        try:
+            from tezmath_ai_solver.modules.solving.infrastructure.gemini import GeminiSolver
+
+            found.append(GeminiSolver())
+        except ImportError:
+            logger.warning("google-generativeai not installed, Gemini fallback disabled")
+    return found
+
+
+settings = get_settings()
+solver = FallbackSolver([ClaudeSolver(), *_optional_solvers(settings)])
 
 
 async def save_solution(
@@ -35,7 +51,8 @@ async def save_solution(
     async with pool.acquire() as conn:
         row = await conn.fetchrow(
             """
-            INSERT INTO solutions (user_id, input_type, input_text, solution_text,
+            INSERT INTO solutions
+                (user_id, input_type, input_text, solution_text,
                 model_used, tokens_used, created_at)
             VALUES ($1, $2, $3, $4, $5, $6, NOW())
             RETURNING id
@@ -86,7 +103,8 @@ async def process_task(message: AbstractIncomingMessage) -> None:
                 "render_url": render_url,
             }
 
-            await message.channel.default_exchange.publish(  # type: ignore[attr-defined]  # aio-pika types channel as AbstractChannel, which omits default_exchange
+            channel: Any = message.channel
+            await channel.default_exchange.publish(
                 aio_pika.Message(
                     body=json.dumps(response).encode(),
                     correlation_id=message.correlation_id,
@@ -107,7 +125,8 @@ async def process_task(message: AbstractIncomingMessage) -> None:
                 "solution_id": 0,
             }
             with contextlib.suppress(Exception):
-                await message.channel.default_exchange.publish(  # type: ignore[attr-defined]  # aio-pika types channel as AbstractChannel, which omits default_exchange
+                error_channel: Any = message.channel
+                await error_channel.default_exchange.publish(
                     aio_pika.Message(
                         body=json.dumps(error_response).encode(),
                         correlation_id=message.correlation_id,

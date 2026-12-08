@@ -5,9 +5,9 @@ from typing import Any
 
 import anthropic
 
-from tezmath_ai_solver.config import get_settings
-from tezmath_ai_solver.solvers.base import BaseSolver, SolverResult
-from tezmath_ai_solver.solvers.prompts import build_system_prompt, build_user_message
+from tezmath_ai_solver.modules.solving.domain.prompts import build_system_prompt, build_user_message
+from tezmath_ai_solver.modules.solving.domain.result import BaseSolver, SolverResult
+from tezmath_ai_solver.shared.config import get_settings
 
 settings = get_settings()
 logger = logging.getLogger(__name__)

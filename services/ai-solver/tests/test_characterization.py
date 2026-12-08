@@ -17,10 +17,10 @@ os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 
 import pytest
 
-from tezmath_ai_solver import worker
-from tezmath_ai_solver.solvers.base import SolverResult
-from tezmath_ai_solver.solvers.claude import ClaudeSolver
-from tezmath_ai_solver.solvers.fallback import FallbackSolver
+from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
+from tezmath_ai_solver.modules.solving.domain.result import SolverResult
+from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
+from tezmath_ai_solver.runtime import worker
 
 
 class _Ctx:

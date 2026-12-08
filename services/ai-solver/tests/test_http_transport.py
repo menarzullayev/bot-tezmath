@@ -14,7 +14,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from tezmath_ai_solver import renderer_client
+from tezmath_ai_solver.modules.solving.infrastructure import renderer_client
 
 
 @asynccontextmanager
