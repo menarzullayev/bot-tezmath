@@ -215,8 +215,7 @@ async def admin_handler(message: Message, container: Container) -> None:
     await message.reply(text, parse_mode="Markdown")
 
 
-# NOT REGISTERED: kept as before (registered emas, qaror kerak). The owner decides whether
-# these admin commands are wired or removed. Do not add them to the router without that decision.
+@router.message(Command("broadcast"))
 async def broadcast_handler(message: Message, command: CommandObject, container: Container) -> None:
     """Admin-only: /broadcast <message>"""
     user = await authorize_user(container, message.from_user)
@@ -234,6 +233,7 @@ async def broadcast_handler(message: Message, command: CommandObject, container:
     await message.reply(f"✅ Broadcast queued: job_id={job_id}")
 
 
+@router.message(Command("ban"))
 async def ban_handler(message: Message, command: CommandObject, container: Container) -> None:
     """Admin-only: /ban <telegram_id>"""
     user = await authorize_user(container, message.from_user)

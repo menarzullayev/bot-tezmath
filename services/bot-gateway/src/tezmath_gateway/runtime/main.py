@@ -27,7 +27,7 @@ def main() -> None:
     logger.info(f"Starting TezMathRobot [{settings.environment}]")
 
     bot = build_bot(settings.bot_token)
-    dp = build_dispatcher(build_container())
+    dp = build_dispatcher(build_container(bot))
 
     if settings.environment == "production":
         asyncio.run(_run_webhook(bot, settings))
