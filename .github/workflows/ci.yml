@@ -18,6 +18,8 @@ jobs:
       working-directory: services/bot-gateway
       coverage-source: src
       import-linter: true
+      alembic-roundtrip: true
+      db-matrix: true
       diff-cover-min: 0
       required-files: false
       fluent-check: false

@@ -10,15 +10,14 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-import pytest_asyncio
 from aiogram.filters import CommandObject
 from aiogram.types import InaccessibleMessage
 
 import legacy_api as queries
+from support_db import SqlConn
 from tezmath_gateway.modules.rate_limit.infrastructure import limiter as rate_limit
 from tezmath_gateway.presentation.container import Container
 from tezmath_gateway.runtime.wiring import build_container
-from tezmath_gateway.shared import db as connection
 from tezmath_gateway.shared.config import get_settings
 
 
@@ -124,20 +123,10 @@ def make_container(**overrides) -> Container:
     return dataclasses.replace(base, **defaults)
 
 
-@pytest_asyncio.fixture
-async def db(tmp_path, monkeypatch):
-    monkeypatch.setattr(connection, "DB_PATH", str(tmp_path / "gateway.db"))
-    monkeypatch.setattr(connection, "_db", None)
-    rate_limit._counters.clear()
-    yield
-    await connection.close_db()
-    rate_limit._counters.clear()
-
-
 async def set_user(telegram_id: int, **columns):
     """Set user columns directly (language, is_premium, subscription_end ...)."""
     user = await queries.get_or_create_user(telegram_id=telegram_id, username=None, full_name="U")
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     if "language" in columns:
         await db_conn.execute(
             "UPDATE users SET language=? WHERE id=?", (columns["language"], user["id"])
@@ -281,7 +270,7 @@ async def test_history_lists_solutions_with_rating_keyboard(db):
 
     user = await queries.get_or_create_user(telegram_id=22, username=None, full_name="H")
     long_text = "x" * 100
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     for minute, text in enumerate(("2+2", long_text)):
         sid = await queries.save_solution(
             user_id=user["id"],
@@ -396,7 +385,7 @@ async def test_menu_lang_switch_persists_language(db):
 
     [(text, _kwargs)] = cb.message.edits
     assert text == "✅ Настройки сохранены."
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     cursor = await db_conn.execute("SELECT language FROM users WHERE id=?", (user["id"],))
     assert (await cursor.fetchone())["language"] == "ru"
 

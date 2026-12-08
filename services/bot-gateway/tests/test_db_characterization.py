@@ -8,18 +8,9 @@ import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
-import pytest_asyncio
 
 import legacy_api as queries
-from tezmath_gateway.shared import db as connection
-
-
-@pytest_asyncio.fixture
-async def db(tmp_path, monkeypatch):
-    monkeypatch.setattr(connection, "DB_PATH", str(tmp_path / "gateway.db"))
-    monkeypatch.setattr(connection, "_db", None)
-    yield
-    await connection.close_db()
+from support_db import SqlConn
 
 
 @pytest.mark.asyncio
@@ -185,7 +176,7 @@ async def test_get_solution_history_newest_first_with_limit_and_parsed_dates(db)
         )
     # Make created_at strictly ordered so the ORDER BY is deterministic
     base = datetime.fromisoformat("2026-01-01 10:00:00")
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     for i, sid in enumerate(ids):
         await db_conn.execute(
             "UPDATE solutions SET created_at=? WHERE id=?",
@@ -211,7 +202,7 @@ async def test_update_user_language(db):
     user = await queries.get_or_create_user(telegram_id=5001, username=None, full_name="L")
     await queries.update_user_language(user["id"], "ru")
 
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     cursor = await db_conn.execute("SELECT language FROM users WHERE id=?", (user["id"],))
     row = await cursor.fetchone()
     assert row["language"] == "ru"
@@ -223,7 +214,7 @@ async def test_apply_referral_sets_referrer_once_and_rejects_self(db):
     newcomer = await queries.get_or_create_user(telegram_id=6002, username=None, full_name="N")
     other = await queries.get_or_create_user(telegram_id=6003, username=None, full_name="O")
 
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
 
     async def referred_by(uid):
         cursor = await db_conn.execute("SELECT referred_by FROM users WHERE id=?", (uid,))
@@ -250,13 +241,15 @@ async def test_activate_premium_sets_flags_and_records_completed_transaction(db)
     user = await queries.get_or_create_user(telegram_id=7001, username=None, full_name="P")
     await queries.activate_premium(user["id"], months=1, method="stars", amount=150)
 
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     cursor = await db_conn.execute(
         "SELECT is_premium, subscription_end FROM users WHERE id=?", (user["id"],)
     )
     row = await cursor.fetchone()
     assert row["is_premium"] == 1
-    end = datetime.fromisoformat(row["subscription_end"])
+    end = row["subscription_end"]
+    if isinstance(end, str):  # raw text() reads on SQLite stay strings
+        end = datetime.fromisoformat(end)
     delta = end - datetime.now(UTC).replace(tzinfo=None)
     assert timedelta(days=27) < delta < timedelta(days=32)
 
@@ -307,7 +300,7 @@ async def test_save_chat_message_and_recent_order_and_limit(db):
     )
 
     # Make created_at strictly ordered (same-second inserts would tie)
-    db_conn = await connection.get_db()
+    db_conn = SqlConn()
     cursor = await db_conn.execute("SELECT id FROM chat_messages WHERE chat_id=-100 ORDER BY id")
     ids = [r["id"] for r in await cursor.fetchall()]
     base = datetime.fromisoformat("2026-01-01 09:00:00")
@@ -366,13 +359,14 @@ async def test_get_admin_stats_counts_users_solutions_and_revenue(db):
 
 
 @pytest.mark.asyncio
-async def test_schema_creation_is_idempotent_and_keeps_rows(tmp_path, monkeypatch):
-    monkeypatch.setattr(connection, "DB_PATH", str(tmp_path / "again.db"))
-    monkeypatch.setattr(connection, "_db", None)
-    await queries.get_or_create_user(telegram_id=9001, username=None, full_name="K")
-    await connection.close_db()
+async def test_migrations_are_idempotent_and_keep_rows(db, monkeypatch):
+    """Running `alembic upgrade head` again must not drop or change existing rows (0008.45)."""
+    import asyncio as _asyncio
 
-    # reopen the same file: _init_schema runs again and must not drop data
+    from support_db import migrate
+
+    await queries.get_or_create_user(telegram_id=9001, username=None, full_name="K")
+    await _asyncio.to_thread(migrate, db)
+
     user = await queries.get_or_create_user(telegram_id=9001, username=None, full_name="K")
-    await connection.close_db()
     assert user["telegram_id"] == 9001

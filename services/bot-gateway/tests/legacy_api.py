@@ -5,17 +5,17 @@ Lets the characterization assertions of PR1 stay byte-for-byte the same while th
 
 from typing import Any
 
-from tezmath_gateway.modules.admin.infrastructure.sqlite_stats import SqliteAdminStatsStore
-from tezmath_gateway.modules.chat.infrastructure.sqlite_chat import SqliteChatStore
-from tezmath_gateway.modules.premium.infrastructure.sqlite_premium import SqlitePremiumStore
-from tezmath_gateway.modules.solutions.infrastructure.sqlite_solutions import SqliteSolutionStore
-from tezmath_gateway.modules.users.infrastructure.sqlite_users import SqliteUserStore
+from tezmath_gateway.modules.admin.infrastructure.repository import SqlAdminStatsStore
+from tezmath_gateway.modules.chat.infrastructure.repository import SqlChatStore
+from tezmath_gateway.modules.premium.infrastructure.repository import SqlPremiumStore
+from tezmath_gateway.modules.solutions.infrastructure.repository import SqlSolutionStore
+from tezmath_gateway.modules.users.infrastructure.repository import SqlUserStore
 
-_users = SqliteUserStore()
-_solutions = SqliteSolutionStore()
-_premium = SqlitePremiumStore()
-_chat = SqliteChatStore()
-_admin = SqliteAdminStatsStore()
+_users = SqlUserStore()
+_solutions = SqlSolutionStore()
+_premium = SqlPremiumStore()
+_chat = SqlChatStore()
+_admin = SqlAdminStatsStore()
 
 
 async def get_or_create_user(**kwargs: Any) -> dict[str, Any]:

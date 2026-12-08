@@ -5,12 +5,16 @@ requires-python = ">=3.14"
 dependencies = [
     "aiogram==3.34.0",
     "anthropic==2.14.0",
-    "aiosqlite==0.22.1",
+    "sqlalchemy[asyncio]>=2.1.10,<3",
+    "alembic>=1.20.1,<2",
+    "aiosqlite>=0.22.1,<0.23",  # SQLite driver, loaded by name from DATABASE_URL (0008.43)
+    "asyncpg>=0.32.0,<0.33",  # PostgreSQL driver, loaded by name from DATABASE_URL (0008.43)
+    "asyncmy>=0.2.18,<0.3",  # MySQL driver, loaded by name from DATABASE_URL (0008.43)
+    "cryptography>=51.0.1,<52",  # asyncmy MySQL auth (caching_sha2_password)
     "pydantic-settings==2.16.4",
     "aiohttp==3.14.5",
     "python-json-logger==4.2.0",
     "redis==5.3.1",
-    "asyncpg==0.32.0",
     "matplotlib>=3.11.2",
 ]
 
