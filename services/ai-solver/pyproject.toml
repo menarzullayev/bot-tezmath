@@ -3,13 +3,13 @@ name = "tezmath-ai-solver"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic==2.14.0",
+    "anthropic==2.17.0",
     "aio-pika==10.2.3",
     "asyncpg==0.32.0",
     "aiohttp==3.14.5",
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     "python-json-logger==4.2.0",
-    "sentry-sdk==3.0.1",
+    "sentry-sdk==3.0.2",
 ]
 
 [dependency-groups]
@@ -20,7 +20,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
-    "httpx==0.28.1",
+    "httpx==0.29.0",
 ]
 
 [build-system]
