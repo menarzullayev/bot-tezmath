@@ -9,6 +9,9 @@ dependencies = [
     "matplotlib>=3.11.2,<4",
     "boto3>=1.44.13,<2",
     "pydantic-settings>=2.16.4,<3",
+    "sentry-sdk>=3.0.2,<4",
+    "structlog>=26.1.0,<27",
+    "prometheus-client>=0.26.0,<0.27",
 ]
 
 [dependency-groups]

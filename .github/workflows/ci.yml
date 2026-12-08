@@ -53,7 +53,7 @@ jobs:
       import-linter: true
       deptry: true
       coverage-source: src
-      diff-cover-min: 0
+      diff-cover-min: 80
       required-files: false
       fluent-check: false
       docker-build: true

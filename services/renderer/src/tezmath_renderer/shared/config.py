@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     s3_access_key: str = "minioadmin"
     s3_secret_key: str = "minioadmin"  # noqa: S105
     public_url: str = "http://localhost:9000"
+    sentry_dsn: str = ""
 
 
 @lru_cache
