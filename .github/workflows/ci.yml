@@ -94,12 +94,14 @@ jobs:
         BOT_TOKEN=123456:fake_token_for_ci
 
   admin-panel:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.4
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.5
     with:
       working-directory: services/admin-panel
       coverage-source: src
       import-linter: true
       deptry: true
+      alembic-roundtrip: true
+      db-matrix: true
       diff-cover-min: 80
       required-files: true
       fluent-check: false

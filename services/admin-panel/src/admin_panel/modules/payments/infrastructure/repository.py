@@ -1,33 +1,40 @@
 from typing import Any
 
-import asyncpg
+import sqlalchemy as sa
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from admin_panel.shared.paging import page_offset
+from admin_panel.shared.schema import transactions, users
 
 
 class PaymentRepository:
-    def __init__(self, pool: asyncpg.Pool) -> None:
-        self._pool = pool
+    def __init__(self, engine: AsyncEngine) -> None:
+        self._engine = engine
 
     async def list_payments(self, page: int, per_page: int, status: str | None) -> dict[str, Any]:
         offset = page_offset(page, per_page)
-        where = "WHERE t.status = $1" if status else ""
-        params: list[Any] = ([status] if status else []) + [per_page, offset]
+        condition = transactions.c.status == status if status else sa.true()
 
-        async with self._pool.acquire() as conn:
-            rows = await conn.fetch(
-                f"""SELECT t.id, t.user_id, u.username, u.full_name,
-                           t.amount, t.method, t.status, t.created_at
-                    FROM transactions t
-                    JOIN users u ON u.id = t.user_id
-                    {where}
-                    ORDER BY t.created_at DESC
-                    LIMIT ${len(params) - 1} OFFSET ${len(params)}""",  # noqa: S608
-                *params,
+        async with self._engine.connect() as conn:
+            rows = await conn.execute(
+                sa.select(
+                    transactions.c.id,
+                    transactions.c.user_id,
+                    users.c.username,
+                    users.c.full_name,
+                    transactions.c.amount,
+                    transactions.c.method,
+                    transactions.c.status,
+                    transactions.c.created_at,
+                )
+                .select_from(transactions.join(users, users.c.id == transactions.c.user_id))
+                .where(condition)
+                .order_by(transactions.c.created_at.desc())
+                .limit(per_page)
+                .offset(offset)
             )
-            total = await conn.fetchval(
-                f"SELECT COUNT(*) FROM transactions t {where}",  # noqa: S608
-                *params[:-2],
+            total = await conn.scalar(
+                sa.select(sa.func.count()).select_from(transactions).where(condition)
             )
 
-        return {"total": total, "page": page, "items": [dict(r) for r in rows]}
+        return {"total": total, "page": page, "items": [dict(r._mapping) for r in rows]}
