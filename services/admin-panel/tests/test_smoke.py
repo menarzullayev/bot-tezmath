@@ -11,7 +11,7 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
-from admin_panel.main import app
+from admin_panel.runtime.app import app
 
 
 @pytest.fixture
@@ -48,7 +48,8 @@ def test_verify_token_rejects_garbage_and_accepts_issued_token():
     from fastapi import HTTPException
     from fastapi.security import HTTPAuthorizationCredentials
 
-    from admin_panel.auth import create_token, verify_token
+    from admin_panel.modules.auth.application.service import create_token
+    from admin_panel.presentation.deps import verify_token
 
     good = HTTPAuthorizationCredentials(scheme="Bearer", credentials=create_token("admin"))
     assert verify_token(good) == "admin"

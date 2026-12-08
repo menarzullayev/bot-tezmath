@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi==0.165.0",
+    "pydantic==2.14.4",
     "uvicorn[standard]==0.55.0",
     "asyncpg==0.32.0",
     "pydantic-settings==2.16.3",
@@ -24,8 +25,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "admin_panel"
 
 [tool.ruff]
 line-length = 100
@@ -48,3 +53,59 @@ files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
 ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_packages = ["admin_panel"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure or presentation"
+type = "forbidden"
+source_modules = [
+    "admin_panel.modules.auth.domain",
+    "admin_panel.modules.users.domain",
+    "admin_panel.modules.analytics.domain",
+    "admin_panel.modules.payments.domain",
+    "admin_panel.modules.broadcast.domain",
+]
+forbidden_modules = [
+    "admin_panel.modules.auth.application",
+    "admin_panel.modules.auth.infrastructure",
+    "admin_panel.modules.users.application",
+    "admin_panel.modules.users.infrastructure",
+    "admin_panel.modules.analytics.application",
+    "admin_panel.modules.analytics.infrastructure",
+    "admin_panel.modules.payments.application",
+    "admin_panel.modules.payments.infrastructure",
+    "admin_panel.modules.broadcast.application",
+    "admin_panel.modules.broadcast.infrastructure",
+    "admin_panel.presentation",
+    "admin_panel.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure or presentation"
+type = "forbidden"
+source_modules = [
+    "admin_panel.modules.auth.application",
+    "admin_panel.modules.users.application",
+    "admin_panel.modules.analytics.application",
+    "admin_panel.modules.payments.application",
+    "admin_panel.modules.broadcast.application",
+]
+forbidden_modules = [
+    "admin_panel.modules.auth.infrastructure",
+    "admin_panel.modules.users.infrastructure",
+    "admin_panel.modules.analytics.infrastructure",
+    "admin_panel.modules.payments.infrastructure",
+    "admin_panel.modules.broadcast.infrastructure",
+    "admin_panel.presentation",
+    "admin_panel.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["admin_panel"]
+
+[tool.deptry.per_rule_ignores]
+# uvicorn is the server in the Dockerfile CMD; python-multipart and sentry-sdk: see payment PR2 notes
+DEP002 = ["uvicorn", "python-multipart", "sentry-sdk"]

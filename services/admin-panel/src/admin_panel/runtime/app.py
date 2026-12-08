@@ -3,8 +3,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from admin_panel.auth import router as auth_router
-from admin_panel.routers import analytics, broadcast, payments, users
+from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
 
 logging.basicConfig(level=logging.INFO)
 
@@ -18,7 +17,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth_router, prefix="/api/v1/auth", tags=["auth"])
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
 app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"])
 app.include_router(payments.router, prefix="/api/v1/payments", tags=["payments"])

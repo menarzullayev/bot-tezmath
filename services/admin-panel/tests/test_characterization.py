@@ -17,8 +17,8 @@ import asyncpg
 import pytest
 from fastapi.testclient import TestClient
 
-from admin_panel.auth import create_token
-from admin_panel.main import app
+from admin_panel.modules.auth.application.service import create_token
+from admin_panel.runtime.app import app
 
 
 class FakePool:
