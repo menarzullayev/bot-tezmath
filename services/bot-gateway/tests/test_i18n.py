@@ -1,4 +1,4 @@
-from middleware.i18n import t
+from tezmath_gateway.presentation.i18n import t
 
 
 def test_known_key_uz():

@@ -10,7 +10,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 import pytest_asyncio
 
-from database import connection, queries
+import legacy_api as queries
+from tezmath_gateway.shared import db as connection
 
 
 @pytest_asyncio.fixture

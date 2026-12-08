@@ -1,4 +1,4 @@
-"""Boot smoke checks for bot-gateway: JSON logging, handler registration, wire format of the Claude call."""
+"""Boot checks for bot-gateway: JSON logging, handler registration, Claude call wire format."""
 
 import json
 import logging
@@ -7,12 +7,17 @@ import os
 os.environ.setdefault("BOT_TOKEN", "123456:ABCDEF-fake-token-for-tests")
 os.environ.setdefault("ANTHROPIC_API_KEY", "test-key")
 
-import pytest  # noqa: E402
+import anthropic
+import httpx2
+import pytest
+
+from tezmath_gateway.modules.solutions.application.solve import publish_solver_task
+from tezmath_gateway.modules.solutions.infrastructure.claude import AnthropicSolver
+from tezmath_gateway.runtime.app import build_dispatcher
+from tezmath_gateway.shared.logs import setup_logging
 
 
 def test_setup_logging_emits_json(capsys):
-    from middleware.logger import setup_logging
-
     root = logging.getLogger()
     before = list(root.handlers)
     try:
@@ -29,20 +34,34 @@ def test_setup_logging_emits_json(capsys):
                 root.removeHandler(h)
 
 
-def test_build_application_registers_handlers():
-    from main import build_application
+def test_build_dispatcher_registers_all_handlers():
+    from tezmath_gateway.runtime.wiring import build_container
 
-    app = build_application()
-    assert sum(len(group) for group in app.handlers.values()) >= 12
+    dp = build_dispatcher(build_container())
+    routers = dp.sub_routers
+    registered = sum(
+        len(r.message.handlers)
+        + len(r.callback_query.handlers)
+        + len(r.pre_checkout_query.handlers)
+        for r in routers
+    )
+    assert registered >= 12
+    assert (
+        registered == 15
+    )  # 7 commands, text, photo, pdf, successful payment, 3 callbacks, pre-checkout
+
+
+class _Store:
+    def __init__(self) -> None:
+        self.saved: dict[str, object] = {}
+
+    async def save(self, **kwargs: object) -> int:
+        self.saved.update(kwargs)
+        return 99
 
 
 @pytest.mark.asyncio
-async def test_publish_solver_task_wire_format_against_real_sdk_client(monkeypatch):
-    import anthropic
-    import httpx2
-
-    from services import queue_producer
-
+async def test_publish_solver_task_wire_format_against_real_sdk_client():
     seen = {}
 
     def handler(request: httpx2.Request) -> httpx2.Response:
@@ -65,21 +84,20 @@ async def test_publish_solver_task_wire_format_against_real_sdk_client(monkeypat
     client = anthropic.AsyncAnthropic(
         api_key="test-key", http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
     )
-    saved = {}
+    store = _Store()
 
-    async def fake_save_solution(**kwargs):
-        saved.update(kwargs)
-        return 99
-
-    monkeypatch.setattr(queue_producer, "_get_client", lambda: client)
-    monkeypatch.setattr(queue_producer, "save_solution", fake_save_solution)
-
-    result = await queue_producer.publish_solver_task(
-        user_id=1, telegram_id=2, input_type="text", content="x+3=8", lang="uz"
+    result = await publish_solver_task(
+        store,
+        AnthropicSolver(client=client),
+        user_id=1,
+        telegram_id=2,
+        input_type="text",
+        content="x+3=8",
+        lang="uz",
     )
 
     assert seen["path"] == "/v1/messages"
     assert seen["body"]["max_tokens"] == 8192
     assert result["solution_id"] == 99
     assert result["solution_text"] == "Javob: 5"
-    assert saved["tokens_used"] == 16
+    assert store.saved["tokens_used"] == 16
