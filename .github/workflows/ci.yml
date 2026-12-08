@@ -2,115 +2,96 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
-  pull_request:
     branches: [main]
+  pull_request:
 
+permissions:
+  contents: read
+
+# One reusable-CI job per service (each service is its own uv project with its own uv.lock).
+# PR1 keeps legacy coverage and the temporary typing exceptions; PR2 and PR3 remove them (0008.16, 0008.17).
+# smoke-env: dummy values only, so the docker smoke test can start Settings (no real secrets).
 jobs:
-  lint:
-    name: Lint & Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+  bot-gateway:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/bot-gateway
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
+      smoke-env: |
+        BOT_TOKEN=123456:fake_token_for_ci
+        ANTHROPIC_API_KEY=fake_key
+      env-json: '{"BOT_TOKEN": "fake_token_for_testing", "ANTHROPIC_API_KEY": "fake_key", "WEBHOOK_SECRET": "test_secret", "INTERNAL_API_KEY": "test_internal_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-          cache: pip
+  ai-solver:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/ai-solver
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
+      smoke-env: |
+        ANTHROPIC_API_KEY=fake_key
+        RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        REDIS_URL=redis://localhost:6379
+      env-json: '{"ANTHROPIC_API_KEY": "fake_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
-      - name: Install dev tools
-        run: pip install ruff mypy
+  renderer:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/renderer
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      docker-build: true
+      smoke-port: "8001"
 
-      - name: Ruff lint
-        run: ruff check services/
+  payment:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/payment
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      docker-build: true
+      smoke-port: "8002"
+      smoke-env: |
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        REDIS_URL=redis://localhost:6379
+        INTERNAL_API_KEY=test_internal_key
 
-      - name: Ruff format check
-        run: ruff format --check services/
+  notification:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/notification
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
+      smoke-env: |
+        RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        BOT_TOKEN=123456:fake_token_for_ci
 
-  test-bot-gateway:
-    name: Test bot-gateway
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_DB: tezmath_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 5
-
-      redis:
-        image: redis:8
-        ports: ["6379:6379"]
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      - name: Install dependencies
-        run: |
-          uv sync --frozen --project services/bot-gateway
-          echo "$PWD/services/bot-gateway/.venv/bin" >> "$GITHUB_PATH"
-
-      - name: Run migrations
-        run: psql postgresql://postgres:postgres@localhost:5432/tezmath_test -f database/migrations/001_initial.sql
-
-      - name: Run tests
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tezmath_test
-          REDIS_URL: redis://localhost:6379
-          BOT_TOKEN: fake_token_for_testing
-          RABBITMQ_URL: amqp://guest:guest@localhost:5672/
-          ANTHROPIC_API_KEY: fake_key
-          WEBHOOK_SECRET: test_secret
-          INTERNAL_API_KEY: test_internal_key
-        run: |
-          cd services/bot-gateway
-          python -m pytest tests/ -v --cov=src --cov-report=xml
-
-      - uses: codecov/codecov-action@v7
-        with:
-          file: services/bot-gateway/coverage.xml
-
-  test-ai-solver:
-    name: Test ai-solver
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      - name: Install dependencies
-        run: |
-          uv sync --frozen --project services/ai-solver
-          echo "$PWD/services/ai-solver/.venv/bin" >> "$GITHUB_PATH"
-      - name: Run tests
-        env:
-          ANTHROPIC_API_KEY: fake_key
-          RABBITMQ_URL: amqp://guest:guest@localhost:5672/
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tezmath_test
-          REDIS_URL: redis://localhost:6379
-        run: |
-          cd services/ai-solver
-          python -m pytest tests/ -v
-
-  docker-build:
-    name: Docker Build Check
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: [bot-gateway, ai-solver, renderer, payment, notification, admin-panel]
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build ${{ matrix.service }}
-        run: docker build "services/${{ matrix.service }}" -t "tezmath/${{ matrix.service }}:ci"
+  admin-panel:
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
+    with:
+      working-directory: services/admin-panel
+      coverage-source: src
+      diff-cover-min: 0
+      required-files: false
+      fluent-check: false
+      docker-build: true
+      smoke-port: "8003"

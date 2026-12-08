@@ -90,7 +90,9 @@ async def process_task(message: aio_pika.IncomingMessage):
                 routing_key=message.reply_to,
             )
 
-            logger.info(f"Task done: solution_id={solution_id} model={result.model_used} tokens={result.tokens_used}")
+            logger.info(
+                f"Task done: solution_id={solution_id} model={result.model_used} tokens={result.tokens_used}"
+            )
 
         except Exception as e:
             logger.error(f"Task processing error: {e}", exc_info=True)
@@ -112,7 +114,9 @@ async def process_task(message: aio_pika.IncomingMessage):
 
 
 async def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
     logger.info("AI Solver worker starting...")
 
     connection = await aio_pika.connect_robust(settings.rabbitmq_url)

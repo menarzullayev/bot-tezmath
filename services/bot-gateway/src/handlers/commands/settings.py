@@ -16,4 +16,6 @@ async def settings_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     lang = user.get("language", "uz")
     msg = "⚙️ *Sozlamalar*\n\nTilni tanlang:" if lang == "uz" else "⚙️ *Настройки*\n\nВыберите язык:"
-    await update.effective_message.reply_text(msg, parse_mode="Markdown", reply_markup=language_keyboard())
+    await update.effective_message.reply_text(
+        msg, parse_mode="Markdown", reply_markup=language_keyboard()
+    )

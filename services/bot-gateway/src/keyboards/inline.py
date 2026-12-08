@@ -35,7 +35,11 @@ def premium_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
             [InlineKeyboardButton("💳 Payme", callback_data="pay:payme:monthly")],
             [InlineKeyboardButton("💳 Click", callback_data="pay:click:monthly")],
             [InlineKeyboardButton("⭐ Telegram Stars", callback_data="pay:stars:monthly")],
-            [InlineKeyboardButton("🔙 Orqaga" if lang == "uz" else "🔙 Назад", callback_data="menu:main")],
+            [
+                InlineKeyboardButton(
+                    "🔙 Orqaga" if lang == "uz" else "🔙 Назад", callback_data="menu:main"
+                )
+            ],
         ]
     )
 

@@ -45,7 +45,9 @@ async def send_broadcast(req: BroadcastRequest):
             await channel.declare_queue("notification.broadcast", durable=True)
             await channel.default_exchange.publish(
                 aio_pika.Message(
-                    body=json.dumps({"job_id": job_id, "message": req.message, "target": req.target}).encode(),
+                    body=json.dumps(
+                        {"job_id": job_id, "message": req.message, "target": req.target}
+                    ).encode(),
                     delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
                 ),
                 routing_key="notification.broadcast",

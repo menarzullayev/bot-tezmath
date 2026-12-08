@@ -16,6 +16,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "diff-cover==12.0.0",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
@@ -24,3 +27,60 @@ dev = [
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "S", "ASYNC", "RUF", "PT", "T20",
+    "DTZ", "TID",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
+# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
+"src/config.py" = ["S105"]
+"src/database/queries.py" = ["E501", "S110", "S311", "SIM105"]
+"src/handlers/callbacks/menu_callback.py" = ["RUF001"]
+"src/handlers/callbacks/payment_callback.py" = ["E501"]
+"src/handlers/callbacks/rating_callback.py" = ["S110", "SIM105"]
+"src/handlers/commands/history.py" = ["RUF001"]
+"src/handlers/commands/premium.py" = ["RUF001"]
+"src/handlers/commands/profile.py" = ["RUF001"]
+"src/handlers/commands/settings.py" = ["RUF001"]
+"src/handlers/messages/photo_handler.py" = ["RUF001"]
+"src/middleware/i18n.py" = ["E501"]
+"src/middleware/rate_limit.py" = ["DTZ011", "S110"]
+"src/services/queue_producer.py" = ["E501", "RUF001"]
+"src/services/render_solution.py" = ["RUF001", "RUF003", "S112", "S603", "S607", "SIM103"]
+"tests/test_boot.py" = ["E501", "RUF100"]
+"tests/test_rate_limiter.py" = ["RUF059"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src"]
+explicit_package_bases = true
+mypy_path = "src"
+ignore_missing_imports = true
+
+# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
+[[tool.mypy.overrides]]
+module = [
+    "config",
+    "database",
+    "database.*",
+    "handlers",
+    "handlers.*",
+    "keyboards",
+    "keyboards.*",
+    "main",
+    "middleware",
+    "middleware.*",
+    "services",
+    "services.*",
+]
+ignore_errors = true

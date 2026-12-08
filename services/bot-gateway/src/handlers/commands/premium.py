@@ -53,4 +53,6 @@ async def premium_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"Выберите способ оплаты:"
         )
 
-    await update.effective_message.reply_text(text, parse_mode="Markdown", reply_markup=premium_keyboard(lang))
+    await update.effective_message.reply_text(
+        text, parse_mode="Markdown", reply_markup=premium_keyboard(lang)
+    )

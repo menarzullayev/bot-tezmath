@@ -71,7 +71,9 @@ def main():
     if settings.environment == "production":
 
         async def run_webhook():
-            await app.bot.set_webhook(url=f"{settings.webhook_url}/webhook", secret_token=settings.webhook_secret)
+            await app.bot.set_webhook(
+                url=f"{settings.webhook_url}/webhook", secret_token=settings.webhook_secret
+            )
             logger.info("Webhook mode aktiv")
             async with app:
                 await app.start()

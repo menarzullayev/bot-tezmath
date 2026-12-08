@@ -26,5 +26,10 @@ def test_webhook_status_route():
 
 def test_order_creation_requires_internal_key():
     client = TestClient(app)
-    assert client.post("/api/v1/orders", json=ORDER).status_code == 422  # missing X-Internal-Key header
-    assert client.post("/api/v1/orders", headers={"X-Internal-Key": "wrong"}, json=ORDER).status_code == 403
+    assert (
+        client.post("/api/v1/orders", json=ORDER).status_code == 422
+    )  # missing X-Internal-Key header
+    assert (
+        client.post("/api/v1/orders", headers={"X-Internal-Key": "wrong"}, json=ORDER).status_code
+        == 403
+    )
