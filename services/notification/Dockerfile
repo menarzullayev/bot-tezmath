@@ -15,4 +15,4 @@ COPY src/ ./src/
 ENV PYTHONPATH=/app/src
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "src/worker.py"]
+CMD ["python", "-m", "tezmath_notification.worker"]
