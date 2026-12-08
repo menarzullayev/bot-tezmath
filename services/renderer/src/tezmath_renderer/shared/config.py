@@ -1,0 +1,19 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    s3_endpoint: str = "http://minio:9000"
+    s3_bucket: str = "tezmath"
+    # local-dev defaults only; production sets these in the environment
+    s3_access_key: str = "minioadmin"
+    s3_secret_key: str = "minioadmin"  # noqa: S105
+    public_url: str = "http://localhost:9000"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
