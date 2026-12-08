@@ -3,9 +3,11 @@ import base64
 import contextlib
 import json
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 import aio_pika
+import sqlalchemy as sa
 from aio_pika.abc import AbstractIncomingMessage
 
 from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
@@ -14,7 +16,8 @@ from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import ren
 from tezmath_ai_solver.runtime import health
 from tezmath_ai_solver.shared import observability
 from tezmath_ai_solver.shared.config import get_settings
-from tezmath_ai_solver.shared.db import get_pool
+from tezmath_ai_solver.shared.db import get_engine
+from tezmath_ai_solver.shared.schema import solutions
 
 observability.configure_logging()
 logger = logging.getLogger(__name__)
@@ -31,24 +34,23 @@ solver = FallbackSolver([ClaudeSolver()])
 async def save_solution(
     user_id: int, input_type: str, input_text: str, solution_text: str, model: str, tokens: int
 ) -> int:
-    pool = await get_pool()
-    async with pool.acquire() as conn:
-        row = await conn.fetchrow(
-            """
-            INSERT INTO solutions
-                (user_id, input_type, input_text, solution_text,
-                model_used, tokens_used, created_at)
-            VALUES ($1, $2, $3, $4, $5, $6, NOW())
-            RETURNING id
-            """,
-            user_id,
-            input_type,
-            input_text,
-            solution_text,
-            model,
-            tokens,
+    engine = await get_engine()
+    async with engine.begin() as conn:
+        result = await conn.execute(
+            sa.insert(solutions).values(
+                user_id=user_id,
+                input_type=input_type,
+                input_text=input_text,
+                solution_text=solution_text,
+                model_used=model,
+                tokens_used=tokens,
+                created_at=datetime.now(UTC),
+            )
         )
-        return int(row["id"])
+        pk = result.inserted_primary_key
+        if not pk or pk[0] is None:
+            raise RuntimeError("solutions insert returned no id")
+        return int(pk[0])
 
 
 async def process_task(message: AbstractIncomingMessage) -> None:

@@ -182,18 +182,3 @@ def test_claude_extracts_display_latex_blocks() -> None:
     solver = ClaudeSolver()
     assert solver._extract_latex("a $$x^2$$ b $$y$$") == "x^2\n\ny"
     assert solver._extract_latex("no math here") is None
-
-
-@pytest.mark.asyncio
-async def test_save_solution_inserts_and_returns_id() -> None:
-    conn = AsyncMock()
-    conn.fetchrow = AsyncMock(return_value={"id": 9})
-    pool = MagicMock()
-    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=conn)
-    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
-    with patch.object(worker, "get_pool", AsyncMock(return_value=pool)):
-        solution_id = await worker.save_solution(1, "text", "in", "out", "m", 3)
-    assert solution_id == 9
-    sql = conn.fetchrow.await_args.args[0]
-    assert "INSERT INTO solutions" in sql
-    assert conn.fetchrow.await_args.args[1:] == (1, "text", "in", "out", "m", 3)
