@@ -83,23 +83,24 @@ def test_lifespan_starts_loopback_probes_and_stops_them():
         assert client.get("/health").status_code == 200
 
 
-async def test_get_pool_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
-    from tezmath_payment.shared import db
+async def test_get_engine_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
+    from sqlalchemy.exc import SQLAlchemyError
 
-    async def ok(**_kw: object) -> object:
-        return object()
+    from support import TEST_DB, unreachable_url
+    from tezmath_payment.shared import config, db
 
-    async def down(**_kw: object) -> object:
-        raise OSError("connection refused")
-
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", ok)
-    await db.get_pool()
+    monkeypatch.setenv("DATABASE_URL", TEST_DB)
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    engine = await db.get_engine()
     assert observability.is_ready()
+    await engine.dispose()
 
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", down)
-    with pytest.raises(OSError, match="connection refused"):
-        await db.get_pool()
+    monkeypatch.setenv("DATABASE_URL", unreachable_url())
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    with pytest.raises((OSError, SQLAlchemyError)):
+        await db.get_engine()
     assert not observability.is_ready()
     observability.mark_db_down()
+    config.get_settings.cache_clear()

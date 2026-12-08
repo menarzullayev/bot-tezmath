@@ -7,7 +7,7 @@ from tezmath_payment.modules.click.application import use_cases
 from tezmath_payment.modules.click.domain.signature import click_sign_matches
 from tezmath_payment.modules.click.infrastructure.repository import ClickRepository
 from tezmath_payment.shared.config import get_settings
-from tezmath_payment.shared.db import get_pool
+from tezmath_payment.shared.db import get_engine
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ async def click_prepare(
         click_trans_id, service_id, merchant_trans_id, amount, action, sign_time, sign_string
     ):
         return {"error": -1, "error_note": "Invalid sign"}
-    store = ClickRepository(await get_pool())
+    store = ClickRepository(await get_engine())
     return await use_cases.prepare(store, merchant_trans_id, click_trans_id)
 
 
@@ -71,7 +71,7 @@ async def click_complete(
         click_trans_id, service_id, merchant_trans_id, amount, action, sign_time, sign_string
     ):
         return {"error": -1, "error_note": "Invalid sign"}
-    store = ClickRepository(await get_pool())
+    store = ClickRepository(await get_engine())
     result = await use_cases.complete(store, merchant_trans_id, error)
     if error == 0:
         logger.info(f"Click payment completed: {merchant_trans_id}")

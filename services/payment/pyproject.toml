@@ -6,7 +6,12 @@ dependencies = [
     "fastapi>=0.165.2,<0.166",
     "pydantic>=2.14.4,<3",
     "uvicorn[standard]>=0.56.0,<0.57",
-    "asyncpg>=0.32.0,<0.33",
+    "sqlalchemy[asyncio]>=2.1.10,<3",
+    "alembic>=1.20.1,<2",
+    "asyncpg>=0.32.0,<0.33",  # loaded by name from DATABASE_URL (0008.43)
+    "asyncmy>=0.2.18,<0.3",  # MySQL driver, loaded by name from DATABASE_URL (0008.43)
+    "aiosqlite>=0.22.1,<0.23",  # SQLite driver, loaded by name from DATABASE_URL (0008.43)
+    "cryptography>=51.0.1,<52",  # asyncmy MySQL auth (caching_sha2_password)
     "aiohttp>=3.14.5,<4",
     "pydantic-settings>=2.16.4,<3",
     "python-multipart>=0.0.34,<0.1",
@@ -55,11 +60,6 @@ explicit_package_bases = true
 mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
-# asyncpg ships no py.typed or stubs; the untyped import is accepted, nothing else is hidden
-[[tool.mypy.overrides]]
-module = ["asyncpg", "asyncpg.*"]
-ignore_missing_imports = true
-
 [tool.importlinter]
 root_packages = ["tezmath_payment"]
 
@@ -104,4 +104,4 @@ known_first_party = ["tezmath_payment"]
 [tool.deptry.per_rule_ignores]
 # uvicorn is the server in the Dockerfile CMD; python-multipart backs FastAPI Form fields;
 
-DEP002 = ["uvicorn", "python-multipart"]
+DEP002 = ["uvicorn", "python-multipart", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]

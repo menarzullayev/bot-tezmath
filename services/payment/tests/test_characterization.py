@@ -22,6 +22,7 @@ from support import (
     payme_auth,
     rpc,
     tx_row,
+    unreachable_url,
     user_row,
 )
 
@@ -268,9 +269,9 @@ def test_payme_db_error_is_reported_in_rpc_error(
 ) -> None:
     from tezmath_payment.shared import config, db
 
-    monkeypatch.setenv("DATABASE_URL", "postgresql://ci:ci@127.0.0.1:1/unreachable")
+    monkeypatch.setenv("DATABASE_URL", unreachable_url())
     config.get_settings.cache_clear()
-    db._pool = None
+    db._engine = None
     data = client.post(
         "/api/v1/payme",
         headers=payme_auth(),

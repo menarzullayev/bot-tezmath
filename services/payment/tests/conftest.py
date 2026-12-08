@@ -17,9 +17,9 @@ def client() -> Iterator[TestClient]:
     from tezmath_payment.shared import config, db
 
     config.get_settings.cache_clear()
-    db._pool = None
+    db._engine = None
     reset_db()
     with TestClient(app) as test_client:
         yield test_client
     config.get_settings.cache_clear()
-    db._pool = None
+    db._engine = None

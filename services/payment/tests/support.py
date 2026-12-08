@@ -1,16 +1,25 @@
 """Shared test helpers: real database rows and HTTP request builders (0008.45).
 
-The tests seed and read a real PostgreSQL database (DATABASE_URL). Nothing here patches the
-driver, so the same assertions hold before and after the SQLAlchemy port.
+The tests seed and read the database named by DATABASE_URL through SQLAlchemy, on PostgreSQL,
+MySQL or SQLite (0008.43). Without DATABASE_URL, a SQLite file in the temp directory is used.
 """
 
 import asyncio
 import base64
 import hashlib
 import os
+import tempfile
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from typing import Any
 
-import asyncpg
+import sqlalchemy as sa
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from tezmath_payment.shared.db import async_url
+from tezmath_payment.shared.schema import metadata, transactions, users
 
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379")
 os.environ.setdefault("INTERNAL_API_KEY", "test-internal-key")
@@ -19,61 +28,83 @@ os.environ.setdefault("PAYME_SECRET_KEY", "payme-secret")
 os.environ.setdefault("CLICK_MERCHANT_ID", "click-merchant")
 os.environ.setdefault("CLICK_SERVICE_ID", "click-service")
 os.environ.setdefault("CLICK_SECRET_KEY", "click-secret")
+_SQLITE_DEFAULT = os.path.join(tempfile.gettempdir(), "tezmath-payment-test.db").replace("\\", "/")
+os.environ.setdefault("DATABASE_URL", f"sqlite:///{_SQLITE_DEFAULT}")
 
-TEST_DB = os.environ.get("DATABASE_URL", "")
+TEST_DB = os.environ["DATABASE_URL"]
 INTERNAL = {"X-Internal-Key": "test-internal-key"}
 ORDER_ID = "11111111-2222-3333-4444-555555555555"
 
-# payment owns `transactions`; `users` belongs to bot-gateway (0008.45) and is declared here only
-# so the foreign key and the grant can be checked.
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS users (
-    id BIGSERIAL PRIMARY KEY,
-    telegram_id BIGINT UNIQUE NOT NULL,
-    is_premium BOOLEAN NOT NULL DEFAULT FALSE,
-    subscription_end TIMESTAMPTZ
-);
-CREATE TABLE IF NOT EXISTS transactions (
-    id TEXT PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    amount INT NOT NULL,
-    method VARCHAR(32) NOT NULL,
-    status VARCHAR(32) NOT NULL DEFAULT 'pending',
-    period VARCHAR(16) NOT NULL DEFAULT 'monthly',
-    payme_id TEXT,
-    cancel_time TIMESTAMPTZ,
-    perform_time TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-"""
+
+def unreachable_url() -> str:
+    url = make_url(TEST_DB)
+    if url.get_backend_name() == "sqlite":
+        return "sqlite:////nonexistent-tezmath-dir/none.db"
+    return url.set(host="127.0.0.1", port=1).render_as_string(hide_password=False)
 
 
-async def _run(sql: str, *args: Any) -> list[asyncpg.Record]:
-    conn = await asyncpg.connect(TEST_DB)
-    try:
-        await conn.execute(SCHEMA)
-        return await conn.fetch(sql, *args)
-    finally:
-        await conn.close()
+def db[T](fn: Callable[[AsyncConnection], Awaitable[T]], *, schema: bool = True) -> T:
+    """Run fn in one transaction; creates the test tables first unless schema is False."""
+
+    async def run() -> T:
+        engine = create_async_engine(async_url(TEST_DB), poolclass=NullPool)
+        try:
+            async with engine.begin() as conn:
+                if schema:
+                    await conn.run_sync(metadata.create_all)
+                return await fn(conn)
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(run())
 
 
-def db(sql: str, *args: Any) -> list[asyncpg.Record]:
-    return asyncio.run(_run(sql, *args))
+def _first(result: Any) -> dict[str, Any] | None:
+    row = result.first()
+    return None if row is None else dict(row._mapping)
+
+
+async def _reset(conn: AsyncConnection) -> None:
+    await conn.execute(sa.delete(transactions))
+    await conn.execute(sa.delete(users))
 
 
 def reset_db() -> None:
-    db("TRUNCATE transactions, users RESTART IDENTITY CASCADE")
+    db(_reset)
 
 
-def add_user(telegram_id: int = 42, premium: bool = False, end: Any = None) -> int:
-    row = db(
-        "INSERT INTO users (telegram_id, is_premium, subscription_end) "
-        "VALUES ($1, $2, $3) RETURNING id",
-        telegram_id,
-        premium,
-        end,
+async def _add_user(
+    conn: AsyncConnection, telegram_id: int, premium: bool, end: datetime | None
+) -> int:
+    result = await conn.execute(
+        sa.insert(users).values(telegram_id=telegram_id, is_premium=premium, subscription_end=end)
     )
-    return int(row[0]["id"])
+    return int(result.inserted_primary_key[0])
+
+
+def add_user(telegram_id: int = 42, premium: bool = False, end: datetime | None = None) -> int:
+    return db(lambda c: _add_user(c, telegram_id, premium, end))
+
+
+async def _add_order(
+    conn: AsyncConnection,
+    user_id: int,
+    tx_id: str,
+    status: str,
+    payme_id: str | None,
+) -> None:
+    await conn.execute(
+        sa.insert(transactions).values(
+            id=tx_id,
+            user_id=user_id,
+            amount=1000,
+            method="click",
+            status=status,
+            period="monthly",
+            payme_id=payme_id,
+            created_at=datetime.now(UTC),
+        )
+    )
 
 
 def add_order(
@@ -82,22 +113,25 @@ def add_order(
     status: str = "pending",
     payme_id: str | None = None,
 ) -> None:
-    db(
-        "INSERT INTO transactions (id, user_id, amount, method, status, period, payme_id) "
-        "VALUES ($1, $2, 1000, 'click', $3, 'monthly', $4)",
-        tx_id,
-        user_id,
-        status,
-        payme_id,
-    )
+    db(lambda c: _add_order(c, user_id, tx_id, status, payme_id))
 
 
-def tx_row(tx_id: str) -> asyncpg.Record:
-    return db("SELECT * FROM transactions WHERE id = $1", tx_id)[0]
+def tx_row(tx_id: str) -> dict[str, Any]:
+    async def get(conn: AsyncConnection) -> dict[str, Any] | None:
+        return _first(await conn.execute(sa.select(transactions).where(transactions.c.id == tx_id)))
+
+    row = db(get)
+    assert row is not None, f"no transaction {tx_id}"
+    return row
 
 
-def user_row(user_id: int) -> asyncpg.Record:
-    return db("SELECT * FROM users WHERE id = $1", user_id)[0]
+def user_row(user_id: int) -> dict[str, Any]:
+    async def get(conn: AsyncConnection) -> dict[str, Any] | None:
+        return _first(await conn.execute(sa.select(users).where(users.c.id == user_id)))
+
+    row = db(get)
+    assert row is not None, f"no user {user_id}"
+    return row
 
 
 def click_sign(
