@@ -10,9 +10,10 @@ permissions:
 
 # One reusable-CI job per service (each service is its own uv project with its own uv.lock).
 # PR1 keeps legacy coverage and the temporary typing exceptions; PR2 and PR3 remove them (0008.16, 0008.17).
+# smoke-env: dummy values only, so the docker smoke test can start Settings (no real secrets).
 jobs:
   bot-gateway:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/bot-gateway
       coverage-source: src
@@ -20,10 +21,13 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-env: |
+        BOT_TOKEN=123456:fake_token_for_ci
+        ANTHROPIC_API_KEY=fake_key
       env-json: '{"BOT_TOKEN": "fake_token_for_testing", "ANTHROPIC_API_KEY": "fake_key", "WEBHOOK_SECRET": "test_secret", "INTERNAL_API_KEY": "test_internal_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
   ai-solver:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/ai-solver
       coverage-source: src
@@ -31,10 +35,15 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-env: |
+        ANTHROPIC_API_KEY=fake_key
+        RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        REDIS_URL=redis://localhost:6379
       env-json: '{"ANTHROPIC_API_KEY": "fake_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
   renderer:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/renderer
       coverage-source: src
@@ -44,7 +53,7 @@ jobs:
       docker-build: true
 
   payment:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/payment
       coverage-source: src
@@ -52,9 +61,13 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-env: |
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        REDIS_URL=redis://localhost:6379
+        INTERNAL_API_KEY=test_internal_key
 
   notification:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/notification
       coverage-source: src
@@ -62,9 +75,13 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-env: |
+        RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+        DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
+        BOT_TOKEN=123456:fake_token_for_ci
 
   admin-panel:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/admin-panel
       coverage-source: src
