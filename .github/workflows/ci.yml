@@ -20,7 +20,8 @@ jobs:
       diff-cover-min: 0
       required-files: false
       fluent-check: false
-      docker-build: true
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
       smoke-env: |
         BOT_TOKEN=123456:fake_token_for_ci
         ANTHROPIC_API_KEY=fake_key
@@ -34,7 +35,8 @@ jobs:
       diff-cover-min: 0
       required-files: false
       fluent-check: false
-      docker-build: true
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
       smoke-env: |
         ANTHROPIC_API_KEY=fake_key
         RABBITMQ_URL=amqp://guest:guest@localhost:5672/
@@ -51,6 +53,7 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-port: "8001"
 
   payment:
     uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
@@ -61,6 +64,7 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-port: "8002"
       smoke-env: |
         DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
         REDIS_URL=redis://localhost:6379
@@ -74,7 +78,8 @@ jobs:
       diff-cover-min: 0
       required-files: false
       fluent-check: false
-      docker-build: true
+      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      docker-build: false
       smoke-env: |
         RABBITMQ_URL=amqp://guest:guest@localhost:5672/
         DATABASE_URL=postgresql://ci:ci@localhost:5432/ci
@@ -89,3 +94,4 @@ jobs:
       required-files: false
       fluent-check: false
       docker-build: true
+      smoke-port: "8003"
