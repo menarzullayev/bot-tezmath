@@ -86,23 +86,30 @@ def test_lifespan_starts_loopback_probes_and_stops_them():
         assert client.get("/health").status_code == 200
 
 
-async def test_get_pool_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
-    from admin_panel.shared import db
+async def test_get_engine_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.exc import SQLAlchemyError
 
-    async def ok(**_kw: object) -> object:
-        return object()
+    from admin_panel.shared import config, db
 
-    async def down(**_kw: object) -> object:
-        raise OSError("connection refused")
-
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", ok)
-    await db.get_pool()
+    test_db = os.environ["DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", test_db)
+    config.get_db_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    engine = await db.get_engine()
     assert observability.is_ready()
+    await engine.dispose()
 
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", down)
-    with pytest.raises(OSError, match="connection refused"):
-        await db.get_pool()
+    url = make_url(test_db)
+    if url.get_backend_name() == "sqlite":
+        down = "sqlite:////nonexistent-tezmath-dir/none.db"
+    else:
+        down = url.set(host="127.0.0.1", port=1).render_as_string(hide_password=False)
+    monkeypatch.setenv("DATABASE_URL", down)
+    config.get_db_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    with pytest.raises((OSError, SQLAlchemyError)):
+        await db.get_engine()
     assert not observability.is_ready()
     observability.mark_db_down()
+    config.get_db_settings.cache_clear()
