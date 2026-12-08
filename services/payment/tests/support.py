@@ -32,7 +32,8 @@ _SQLITE_DEFAULT = os.path.join(tempfile.gettempdir(), "tezmath-payment-test.db")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{_SQLITE_DEFAULT}")
 
 TEST_DB = os.environ["DATABASE_URL"]
-INTERNAL = {"X-Internal-Key": "test-internal-key"}
+# The key the app reads (CI env may inject its own value; the header must match it).
+INTERNAL = {"X-Internal-Key": os.environ["INTERNAL_API_KEY"]}
 ORDER_ID = "11111111-2222-3333-4444-555555555555"
 
 

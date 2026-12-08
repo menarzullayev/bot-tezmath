@@ -26,9 +26,12 @@ dev = [
     "mypy>=2.4.1,<3",
     "diff-cover>=12.0.0,<13",
     "pytest>=9.2.0,<10",
-    "pytest-asyncio>=1.5.0,<2",
-    "pytest-cov>=7.1.0,<8",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
     "httpx>=0.28.1,<0.29",
+    "pytest-timeout==2.4.0",
+    "pytest-randomly==5.1.0",
+    "pytest-xdist==3.8.0",
 ]
 
 [build-system]
@@ -39,6 +42,7 @@ build-backend = "uv_build"
 module-name = "tezmath_payment"
 
 [tool.pytest.ini_options]
+timeout = 60
 pythonpath = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -110,3 +114,8 @@ known_first_party = ["tezmath_payment"]
 # uvicorn is the server in the Dockerfile CMD; python-multipart backs FastAPI Form fields;
 
 DEP002 = ["uvicorn", "python-multipart", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
