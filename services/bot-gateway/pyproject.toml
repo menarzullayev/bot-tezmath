@@ -31,6 +31,9 @@ dev = [
     "pytest-xdist==3.8.0",
     "pytest-randomly==5.1.0",
     "httpx==0.28.1",
+    "pytest-timeout==2.4.0",
+    "pytest-randomly==5.1.0",
+    "pytest-xdist==3.8.0",
 ]
 
 [build-system]
@@ -41,6 +44,7 @@ build-backend = "uv_build"
 module-name = "tezmath_gateway"
 
 [tool.pytest.ini_options]
+timeout = 60
 pythonpath = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
