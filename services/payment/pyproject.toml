@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi==0.165.0",
+    "pydantic==2.14.4",
     "uvicorn[standard]==0.55.0",
     "asyncpg==0.32.0",
     "pydantic-settings==2.16.3",
@@ -22,8 +23,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_payment"
 
 [tool.ruff]
 line-length = 100
@@ -46,3 +51,50 @@ files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
 ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_packages = ["tezmath_payment"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure or presentation"
+type = "forbidden"
+source_modules = [
+    "tezmath_payment.modules.orders.domain",
+    "tezmath_payment.modules.click.domain",
+    "tezmath_payment.modules.payme.domain",
+]
+forbidden_modules = [
+    "tezmath_payment.modules.orders.application",
+    "tezmath_payment.modules.orders.infrastructure",
+    "tezmath_payment.modules.click.application",
+    "tezmath_payment.modules.click.infrastructure",
+    "tezmath_payment.modules.payme.application",
+    "tezmath_payment.modules.payme.infrastructure",
+    "tezmath_payment.presentation",
+    "tezmath_payment.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure or presentation"
+type = "forbidden"
+source_modules = [
+    "tezmath_payment.modules.orders.application",
+    "tezmath_payment.modules.click.application",
+    "tezmath_payment.modules.payme.application",
+]
+forbidden_modules = [
+    "tezmath_payment.modules.orders.infrastructure",
+    "tezmath_payment.modules.click.infrastructure",
+    "tezmath_payment.modules.payme.infrastructure",
+    "tezmath_payment.presentation",
+    "tezmath_payment.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["tezmath_payment"]
+
+[tool.deptry.per_rule_ignores]
+# uvicorn is the server in the Dockerfile CMD; python-multipart backs FastAPI Form fields;
+# sentry-sdk is wired in PR3 (0008.22 observability)
+DEP002 = ["uvicorn", "python-multipart", "sentry-sdk"]

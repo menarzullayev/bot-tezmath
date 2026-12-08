@@ -1,5 +1,3 @@
-"""Generic webhook placeholder for future integrations."""
-
 from fastapi import APIRouter
 
 router = APIRouter()

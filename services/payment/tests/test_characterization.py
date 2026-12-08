@@ -23,7 +23,7 @@ import asyncpg
 import pytest
 from fastapi.testclient import TestClient
 
-from tezmath_payment.main import app
+from tezmath_payment.runtime.app import app
 
 INTERNAL = {"X-Internal-Key": "test-internal-key"}
 ORDER_ID = "11111111-2222-3333-4444-555555555555"

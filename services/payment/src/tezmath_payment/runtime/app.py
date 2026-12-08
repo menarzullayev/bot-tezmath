@@ -2,7 +2,7 @@ import logging
 
 from fastapi import FastAPI
 
-from tezmath_payment.routers import click, orders, payme, webhooks
+from tezmath_payment.presentation.api import click, orders, payme, webhooks
 
 logging.basicConfig(level=logging.INFO)
 

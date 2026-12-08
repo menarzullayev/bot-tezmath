@@ -4,6 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
     database_url: str
     redis_url: str
     payme_merchant_id: str = ""
@@ -15,9 +17,7 @@ class Settings(BaseSettings):
     bot_gateway_url: str = "http://bot-gateway:8000"
     sentry_dsn: str = ""
 
-    model_config = SettingsConfigDict(env_file=".env")
-
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]  # pydantic-settings reads required fields from env; mypy cannot see it
+    return Settings()

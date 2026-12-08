@@ -8,7 +8,7 @@ os.environ.setdefault("INTERNAL_API_KEY", "test-internal-key")
 
 from fastapi.testclient import TestClient
 
-from tezmath_payment.main import app
+from tezmath_payment.runtime.app import app
 
 ORDER = {"user_id": 1, "method": "payme", "amount": 1000, "period": "monthly"}
 
