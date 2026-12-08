@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     primary_model: str = "anthropic"
     max_tokens: int = 4096
     sentry_dsn: str = ""
+    health_port: int = 8081
+    hc_ping_key: str = ""
+    hc_slug: str = ""
 
     model_config = SettingsConfigDict(env_file=".env")
 
