@@ -97,3 +97,8 @@ known_first_party = ["tezmath_renderer"]
 
 [tool.pytest.ini_options]
 timeout = 60
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false

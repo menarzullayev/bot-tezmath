@@ -125,3 +125,8 @@ known_first_party = ["admin_panel"]
 [tool.deptry.per_rule_ignores]
 # uvicorn is the server in the Dockerfile CMD; python-multipart and sentry-sdk: see payment PR2 notes
 DEP002 = ["uvicorn", "python-multipart", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false

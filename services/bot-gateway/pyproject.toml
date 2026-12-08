@@ -143,3 +143,8 @@ forbidden_modules = [
     "tezmath_gateway.modules.notifications.infrastructure",
     "tezmath_gateway.runtime",
 ]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false

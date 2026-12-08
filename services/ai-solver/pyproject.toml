@@ -101,3 +101,8 @@ DEP002 = ["sentry-sdk", "python-json-logger", "asyncpg", "asyncmy", "aiosqlite",
 
 [tool.pytest.ini_options]
 timeout = 60
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false

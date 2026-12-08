@@ -99,3 +99,8 @@ known_first_party = ["tezmath_notification"]
 [tool.deptry.per_rule_ignores]
 # DATABASE_URL loads these drivers by name (0008.43); they are never imported
 DEP002 = ["asyncpg", "asyncmy", "aiosqlite", "cryptography"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false

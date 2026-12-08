@@ -114,3 +114,8 @@ known_first_party = ["tezmath_payment"]
 # uvicorn is the server in the Dockerfile CMD; python-multipart backs FastAPI Form fields;
 
 DEP002 = ["uvicorn", "python-multipart", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
