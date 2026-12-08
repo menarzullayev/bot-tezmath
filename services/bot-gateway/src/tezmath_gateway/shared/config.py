@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     bot_token: str
     webhook_secret: str = "dev_secret"
     webhook_url: str = ""
+    # 0008.58: public port serves only /webhook; probes listen on loopback only
+    webhook_port: int = 8080
+    probe_port: int = 8081
 
     # AI (majburiy)
     anthropic_api_key: str

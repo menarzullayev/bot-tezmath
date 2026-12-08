@@ -51,6 +51,6 @@ uv run pytest -q
 ## Known behaviour, owner decisions pending
 
 - Admin `/broadcast` and `/ban` handlers exist but are **not registered** (registered emas, qaror kerak).
-- Production webhook mode registers the webhook but starts no HTTP receiver.
+- Production webhook mode: aiogram's aiohttp receiver on `WEBHOOK_PORT` (default 8080) serves only `/webhook`, checking the `X-Telegram-Bot-Api-Secret-Token` header; `/health` is on `127.0.0.1:PROBE_PORT` (default 8081). A placeholder `WEBHOOK_SECRET` (unset or `dev_secret`) refuses to start.
 - Photo messages and PDF documents share one handler; a PDF raises (legacy route).
 - `get_or_create_user` returns the row from before its update (pinned by tests).
