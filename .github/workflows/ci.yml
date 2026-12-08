@@ -47,7 +47,7 @@ jobs:
       env-json: '{"ANTHROPIC_API_KEY": "fake_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
   renderer:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.4
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.6
     with:
       working-directory: services/renderer
       import-linter: true
