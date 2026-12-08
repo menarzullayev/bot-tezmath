@@ -79,9 +79,11 @@ jobs:
         INTERNAL_API_KEY=test_internal_key
 
   notification:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.4
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.5
     with:
       working-directory: services/notification
+      alembic-roundtrip: true
+      db-matrix: true
       import-linter: true
       deptry: true
       coverage-source: src

@@ -18,7 +18,7 @@ from tezmath_notification.modules.notifications.infrastructure.telegram import (
 from tezmath_notification.runtime import health
 from tezmath_notification.shared import observability
 from tezmath_notification.shared.config import get_settings
-from tezmath_notification.shared.db import get_pool
+from tezmath_notification.shared.db import get_engine
 
 observability.configure_logging()
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ async def send_message(telegram_id: int, text: str) -> bool:
 
 
 async def _load_recipients() -> list[int]:
-    return await fetch_recipient_ids(await get_pool())
+    return await fetch_recipient_ids(await get_engine())
 
 
 async def process_broadcast(message: AbstractIncomingMessage) -> None:

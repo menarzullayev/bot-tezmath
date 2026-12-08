@@ -10,7 +10,6 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("BOT_TOKEN", "123456:fake_token_for_ci")
 os.environ.setdefault("HEALTH_PORT", "0")
 
@@ -114,7 +113,7 @@ async def test_load_recipients_uses_pool(monkeypatch: pytest.MonkeyPatch):
         assert pool == "POOL"
         return [1, 2]
 
-    monkeypatch.setattr(worker, "get_pool", fake_pool)
+    monkeypatch.setattr(worker, "get_engine", fake_pool)
     monkeypatch.setattr(worker, "fetch_recipient_ids", fake_fetch)
     assert await worker._load_recipients() == [1, 2]
 
@@ -160,24 +159,33 @@ async def test_main_wires_probes_heartbeat_and_queue(monkeypatch: pytest.MonkeyP
     assert consumed == [worker.process_broadcast]
 
 
-async def test_get_pool_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
-    async def ok(**_kw: object) -> object:
-        return object()
+async def test_get_engine_marks_db_up_and_down(monkeypatch: pytest.MonkeyPatch):
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.exc import SQLAlchemyError
 
-    async def down(**_kw: object) -> object:
-        raise OSError("connection refused")
+    from tezmath_notification.shared import config
 
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", ok)
-    await db.get_pool()
+    test_db = os.environ["DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", test_db)
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    engine = await db.get_engine()
     assert observability.is_ready()
+    await engine.dispose()
 
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db.asyncpg, "create_pool", down)
-    with pytest.raises(OSError, match="connection refused"):
-        await db.get_pool()
+    url = make_url(test_db)
+    if url.get_backend_name() == "sqlite":
+        down = "sqlite:////nonexistent-tezmath-dir/none.db"
+    else:
+        down = url.set(host="127.0.0.1", port=1).render_as_string(hide_password=False)
+    monkeypatch.setenv("DATABASE_URL", down)
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(db, "_engine", None)
+    with pytest.raises((OSError, SQLAlchemyError)):
+        await db.get_engine()
     assert not observability.is_ready()
     observability.mark_db_down()
+    config.get_settings.cache_clear()
 
 
 def test_before_send_drops_log_params_and_redacts():

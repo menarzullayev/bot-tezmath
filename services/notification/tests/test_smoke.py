@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
 os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("BOT_TOKEN", "123456:fake-token")
 
 import pytest
@@ -60,15 +59,9 @@ async def test_process_broadcast_sends_to_every_user():
     message.process.return_value.__aenter__ = AsyncMock(return_value=None)
     message.process.return_value.__aexit__ = AsyncMock(return_value=False)
 
-    conn = AsyncMock()
-    conn.fetch = AsyncMock(return_value=[{"telegram_id": 1}, {"telegram_id": 2}])
-    pool = MagicMock()
-    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=conn)
-    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
-
     send = AsyncMock(return_value=True)
     with (
-        patch.object(worker, "get_pool", AsyncMock(return_value=pool)),
+        patch.object(worker, "_load_recipients", AsyncMock(return_value=[1, 2])),
         patch.object(worker, "send_message", send),
         patch.object(worker, "DELAY_BETWEEN_BATCHES", 0),
     ):
