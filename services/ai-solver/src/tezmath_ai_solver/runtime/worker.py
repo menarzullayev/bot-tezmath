@@ -9,10 +9,9 @@ import aio_pika
 from aio_pika.abc import AbstractIncomingMessage
 
 from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
-from tezmath_ai_solver.modules.solving.domain.result import BaseSolver
 from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
 from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import render_latex
-from tezmath_ai_solver.shared.config import Settings, get_settings
+from tezmath_ai_solver.shared.config import get_settings
 from tezmath_ai_solver.shared.db import get_pool
 
 logger = logging.getLogger(__name__)
@@ -20,28 +19,9 @@ logger = logging.getLogger(__name__)
 SOLVER_QUEUE = "solver.tasks"
 
 
-def _optional_solvers(settings: Settings) -> list[BaseSolver]:
-    found: list[BaseSolver] = []
-    if settings.openai_api_key:
-        try:
-            from tezmath_ai_solver.modules.solving.infrastructure.gpt4o import GPT4oSolver
-
-            found.append(GPT4oSolver())
-        except ImportError:
-            logger.warning("openai package not installed, GPT-4o fallback disabled")
-
-    if settings.gemini_api_key:
-        try:
-            from tezmath_ai_solver.modules.solving.infrastructure.gemini import GeminiSolver
-
-            found.append(GeminiSolver())
-        except ImportError:
-            logger.warning("google-generativeai not installed, Gemini fallback disabled")
-    return found
-
-
 settings = get_settings()
-solver = FallbackSolver([ClaudeSolver(), *_optional_solvers(settings)])
+# GPT-4o and Gemini providers never existed in this repo; their optional branch was dead code
+solver = FallbackSolver([ClaudeSolver()])
 
 
 async def save_solution(

@@ -52,8 +52,13 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
-ignore_missing_imports = true
+
 plugins = ["pydantic.mypy"]
+
+# asyncpg ships no py.typed or stubs; the untyped import is accepted, nothing else is hidden
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*"]
+ignore_missing_imports = true
 
 [tool.importlinter]
 root_packages = ["tezmath_ai_solver"]
