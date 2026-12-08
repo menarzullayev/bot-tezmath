@@ -6,8 +6,9 @@ os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379")
 os.environ.setdefault("INTERNAL_API_KEY", "test-internal-key")
 
-from fastapi.testclient import TestClient  # noqa: E402
-from main import app  # noqa: E402
+from fastapi.testclient import TestClient
+
+from tezmath_payment.main import app
 
 ORDER = {"user_id": 1, "method": "payme", "amount": 1000, "period": "monthly"}
 

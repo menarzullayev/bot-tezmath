@@ -1,7 +1,8 @@
 import logging
 
 from fastapi import FastAPI
-from routers import click, orders, payme, webhooks
+
+from tezmath_payment.routers import click, orders, payme, webhooks
 
 logging.basicConfig(level=logging.INFO)
 
@@ -14,5 +15,5 @@ app.include_router(webhooks.router, prefix="/api/v1/webhooks", tags=["webhooks"]
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok"}

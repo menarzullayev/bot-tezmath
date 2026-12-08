@@ -6,5 +6,5 @@ router = APIRouter()
 
 
 @router.get("/status")
-async def webhook_status():
+async def webhook_status() -> dict[str, str]:
     return {"status": "ok"}

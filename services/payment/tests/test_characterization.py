@@ -19,18 +19,18 @@ os.environ.setdefault("CLICK_MERCHANT_ID", "click-merchant")
 os.environ.setdefault("CLICK_SERVICE_ID", "click-service")
 os.environ.setdefault("CLICK_SECRET_KEY", "click-secret")
 
-import asyncpg  # noqa: E402
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import asyncpg
+import pytest
+from fastapi.testclient import TestClient
 
-from main import app  # noqa: E402
+from tezmath_payment.main import app
 
 INTERNAL = {"X-Internal-Key": "test-internal-key"}
 ORDER_ID = "11111111-2222-3333-4444-555555555555"
 
 
 class FakeConn:
-    def __init__(self, pool: "FakePool") -> None:
+    def __init__(self, pool: FakePool) -> None:
         self.pool = pool
 
     async def fetchrow(self, sql: str, *args: Any) -> Any:
@@ -43,7 +43,7 @@ class FakeConn:
 
 
 class _Acquire:
-    def __init__(self, pool: "FakePool") -> None:
+    def __init__(self, pool: FakePool) -> None:
         self.conn = FakeConn(pool)
 
     async def __aenter__(self) -> FakeConn:
@@ -97,7 +97,7 @@ def _click_sign(
     sign_time: str,
 ) -> str:
     key = f"{click_trans_id}{service_id}click-secret{merchant_trans_id}{amount}{action}{sign_time}"
-    return hashlib.md5(key.encode()).hexdigest()
+    return hashlib.md5(key.encode(), usedforsecurity=False).hexdigest()
 
 
 # --- orders -----------------------------------------------------------------
@@ -125,7 +125,8 @@ def test_order_payme_inserts_pending_and_returns_encoded_url(
     payload = base64.b64decode(encoded).decode()
     assert payload == f"m=merchant-1;ac.order_id={data['order_id']};a=100000"
     sql, args = fake_db.exec_calls[0]
-    assert "INSERT INTO transactions" in sql and "'pending'" in sql
+    assert "INSERT INTO transactions" in sql
+    assert "'pending'" in sql
     assert args == (data["order_id"], 7, 1000, "payme", "monthly")
 
 
@@ -251,7 +252,7 @@ def test_click_complete_success_without_order_row_grants_nothing(
 # --- Payme ------------------------------------------------------------------
 
 
-def _payme_auth(password: str = "payme-secret") -> dict[str, str]:
+def _payme_auth(password: str = "payme-secret") -> dict[str, str]:  # noqa: S107
     token = base64.b64encode(f"Paycom:{password}".encode()).decode()
     return {"Authorization": f"Basic {token}"}
 
@@ -271,17 +272,25 @@ def test_payme_wrong_password_is_401(client: TestClient) -> None:
 
 def test_payme_unknown_method(client: TestClient) -> None:
     data = client.post("/api/v1/payme", headers=_payme_auth(), json=_rpc("Nope")).json()
-    assert data == {"jsonrpc": "2.0", "id": 1, "error": {"code": -32601, "message": "Method not found"}}
+    assert data == {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {"code": -32601, "message": "Method not found"},
+    }
 
 
 def test_payme_check_perform_found_and_missing(client: TestClient, fake_db: FakePool) -> None:
     params = {"account": {"order_id": ORDER_ID}, "amount": 100000}
     fake_db.fetchrow_results = [{"amount": 1000}]
-    ok = client.post("/api/v1/payme", headers=_payme_auth(), json=_rpc("CheckPerformTransaction", params))
+    ok = client.post(
+        "/api/v1/payme", headers=_payme_auth(), json=_rpc("CheckPerformTransaction", params)
+    )
     assert ok.json()["result"] == {"allow": True}
 
     fake_db.fetchrow_results = [None]
-    missing = client.post("/api/v1/payme", headers=_payme_auth(), json=_rpc("CheckPerformTransaction", params))
+    missing = client.post(
+        "/api/v1/payme", headers=_payme_auth(), json=_rpc("CheckPerformTransaction", params)
+    )
     assert missing.json()["result"] == {"error": {"code": -31050, "message": "Order not found"}}
 
 

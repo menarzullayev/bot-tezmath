@@ -2,11 +2,13 @@
 
 import base64
 import logging
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 import asyncpg
 from fastapi import APIRouter, HTTPException, Request
 
-from config import get_settings
+from tezmath_payment.config import get_settings
 
 router = APIRouter()
 settings = get_settings()
@@ -35,7 +37,7 @@ def _verify_auth(request: Request) -> bool:
 
 
 @router.post("")
-async def payme_handler(request: Request):
+async def payme_handler(request: Request) -> dict[str, Any]:
     if not _verify_auth(request):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
@@ -44,7 +46,7 @@ async def payme_handler(request: Request):
     params = body.get("params", {})
     rpc_id = body.get("id")
 
-    handlers = {
+    handlers: dict[str, Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]] = {
         "CheckPerformTransaction": _check_perform,
         "CreateTransaction": _create_transaction,
         "PerformTransaction": _perform_transaction,
@@ -69,7 +71,7 @@ async def payme_handler(request: Request):
         return {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -31008, "message": str(e)}}
 
 
-async def _check_perform(params: dict) -> dict:
+async def _check_perform(params: dict[str, Any]) -> dict[str, Any]:
     order_id = params.get("account", {}).get("order_id")
     pool = await get_pool()
     async with pool.acquire() as conn:
@@ -79,7 +81,7 @@ async def _check_perform(params: dict) -> dict:
     return {"allow": True}
 
 
-async def _create_transaction(params: dict) -> dict:
+async def _create_transaction(params: dict[str, Any]) -> dict[str, Any]:
     import time
 
     order_id = params["account"]["order_id"]
@@ -94,14 +96,15 @@ async def _create_transaction(params: dict) -> dict:
     return {"create_time": int(time.time() * 1000), "transaction": payme_id, "state": 1}
 
 
-async def _perform_transaction(params: dict) -> dict:
+async def _perform_transaction(params: dict[str, Any]) -> dict[str, Any]:
     import time
 
     payme_id = params["id"]
     pool = await get_pool()
     async with pool.acquire() as conn:
         row = await conn.fetchrow(
-            "UPDATE transactions SET status = 'completed', perform_time = NOW() WHERE payme_id = $1 RETURNING user_id, amount, period",
+            "UPDATE transactions SET status = 'completed', perform_time = NOW() "
+            "WHERE payme_id = $1 RETURNING user_id, amount, period",
             payme_id,
         )
         if row:
@@ -114,7 +117,7 @@ async def _perform_transaction(params: dict) -> dict:
     return {"perform_time": int(time.time() * 1000), "transaction": payme_id, "state": 2}
 
 
-async def _cancel_transaction(params: dict) -> dict:
+async def _cancel_transaction(params: dict[str, Any]) -> dict[str, Any]:
     import time
 
     payme_id = params["id"]
@@ -127,7 +130,7 @@ async def _cancel_transaction(params: dict) -> dict:
     return {"cancel_time": int(time.time() * 1000), "transaction": payme_id, "state": -1}
 
 
-async def _check_transaction(params: dict) -> dict:
+async def _check_transaction(params: dict[str, Any]) -> dict[str, Any]:
     payme_id = params["id"]
     pool = await get_pool()
     async with pool.acquire() as conn:
@@ -142,5 +145,5 @@ async def _check_transaction(params: dict) -> dict:
     }
 
 
-async def _get_statement(params: dict) -> dict:
+async def _get_statement(params: dict[str, Any]) -> dict[str, Any]:
     return {"transactions": []}

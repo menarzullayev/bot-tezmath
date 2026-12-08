@@ -2,11 +2,12 @@
 
 import hashlib
 import logging
+from typing import Any
 
 import asyncpg
 from fastapi import APIRouter, Form
 
-from config import get_settings
+from tezmath_payment.config import get_settings
 
 router = APIRouter()
 settings = get_settings()
@@ -23,17 +24,21 @@ async def get_pool() -> asyncpg.Pool:
 
 
 def _verify_sign(
-    click_trans_id,
-    service_id,
-    click_paydoc_id,
-    merchant_trans_id,
-    amount,
-    action,
-    sign_time,
-    sign_string,
+    click_trans_id: int,
+    service_id: int,
+    click_paydoc_id: int,
+    merchant_trans_id: str,
+    amount: float,
+    action: int,
+    sign_time: str,
+    sign_string: str,
 ) -> bool:
-    key = f"{click_trans_id}{service_id}{settings.click_secret_key}{merchant_trans_id}{amount}{action}{sign_time}"
-    expected = hashlib.md5(key.encode()).hexdigest()
+    key = (
+        f"{click_trans_id}{service_id}{settings.click_secret_key}"
+        f"{merchant_trans_id}{amount}{action}{sign_time}"
+    )
+    # Click protocol mandates MD5 for this signature; it is not used as a security hash.
+    expected = hashlib.md5(key.encode(), usedforsecurity=False).hexdigest()
     return expected == sign_string
 
 
@@ -47,7 +52,7 @@ async def click_prepare(
     action: int = Form(...),
     sign_time: str = Form(...),
     sign_string: str = Form(...),
-):
+) -> dict[str, Any]:
     if not _verify_sign(
         click_trans_id,
         service_id,
@@ -88,7 +93,7 @@ async def click_complete(
     error_note: str = Form(...),
     sign_time: str = Form(...),
     sign_string: str = Form(...),
-):
+) -> dict[str, Any]:
     if not _verify_sign(
         click_trans_id,
         service_id,
@@ -117,7 +122,9 @@ async def click_complete(
         )
         if row:
             await conn.execute(
-                "UPDATE users SET is_premium = TRUE, subscription_end = GREATEST(NOW(), subscription_end) + '1 month'::interval WHERE id = $1",
+                "UPDATE users SET is_premium = TRUE, "
+                "subscription_end = GREATEST(NOW(), subscription_end) + '1 month'::interval "
+                "WHERE id = $1",
                 row["user_id"],
             )
 

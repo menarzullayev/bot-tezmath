@@ -1,3 +1,4 @@
+import base64
 import logging
 import uuid
 
@@ -5,7 +6,7 @@ import asyncpg
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
-from config import get_settings
+from tezmath_payment.config import get_settings
 
 router = APIRouter()
 settings = get_settings()
@@ -24,7 +25,7 @@ async def get_pool() -> asyncpg.Pool:
     return _pool
 
 
-def verify_internal_key(x_internal_key: str = Header(...)):
+def verify_internal_key(x_internal_key: str = Header(...)) -> None:
     if x_internal_key != settings.internal_api_key:
         raise HTTPException(status_code=403, detail="Forbidden")
 
@@ -43,7 +44,7 @@ class OrderResponse(BaseModel):
 
 
 @router.post("", response_model=OrderResponse, dependencies=[Depends(verify_internal_key)])
-async def create_order(req: OrderRequest):
+async def create_order(req: OrderRequest) -> OrderResponse:
     order_id = str(uuid.uuid4())
     amount_tiyin = req.amount * 100  # Payme uses tiyin (1/100 UZS)
 
@@ -78,7 +79,5 @@ async def create_order(req: OrderRequest):
 
 
 def _payme_encode(order_id: str, amount_tiyin: int) -> str:
-    import base64
-
     payload = f"m={settings.payme_merchant_id};ac.order_id={order_id};a={amount_tiyin}"
     return base64.b64encode(payload.encode()).decode()

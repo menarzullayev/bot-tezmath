@@ -38,11 +38,6 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
-# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
-"src/main.py" = ["I001"]
-"src/routers/click.py" = ["E501", "S324"]
-"src/routers/payme.py" = ["E501"]
-"tests/test_smoke.py" = ["I001", "RUF100"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -51,13 +46,3 @@ files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
 ignore_missing_imports = true
-
-# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
-[[tool.mypy.overrides]]
-module = [
-    "config",
-    "main",
-    "routers",
-    "routers.*",
-]
-ignore_errors = true
