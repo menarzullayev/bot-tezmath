@@ -2,11 +2,13 @@ import asyncio
 import json
 import logging
 from functools import lru_cache
+from typing import Any
 
 import aio_pika
 import aiohttp
 import asyncpg
-from pydantic_settings import BaseSettings
+from aio_pika.abc import AbstractIncomingMessage
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -19,13 +21,12 @@ class Settings(BaseSettings):
     database_url: str
     bot_token: str
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings()  # type: ignore[call-arg]  # pydantic-settings reads required fields from env; mypy cannot see it
 
 
 settings = get_settings()
@@ -61,9 +62,9 @@ async def send_message(telegram_id: int, text: str) -> bool:
             return False
 
 
-async def process_broadcast(message: aio_pika.IncomingMessage):
+async def process_broadcast(message: AbstractIncomingMessage) -> None:
     async with message.process():
-        payload = json.loads(message.body)
+        payload: dict[str, Any] = json.loads(message.body)
         text = payload["message"]
         job_id = payload["job_id"]
 
@@ -73,7 +74,7 @@ async def process_broadcast(message: aio_pika.IncomingMessage):
                 "SELECT telegram_id FROM users WHERE is_banned = FALSE ORDER BY id"
             )
 
-        user_ids = [r["telegram_id"] for r in rows]
+        user_ids: list[int] = [r["telegram_id"] for r in rows]
         logger.info(f"Broadcast job={job_id}: sending to {len(user_ids)} users")
 
         sent = 0
@@ -88,7 +89,7 @@ async def process_broadcast(message: aio_pika.IncomingMessage):
         logger.info(f"Broadcast job={job_id} done: sent={sent} failed={failed}")
 
 
-async def main():
+async def main() -> None:
     connection = await aio_pika.connect_robust(settings.rabbitmq_url)
     channel = await connection.channel()
     await channel.set_qos(prefetch_count=1)

@@ -1,6 +1,6 @@
 """Characterization tests for the broadcast worker: recipient query, batching and counters.
 
-Complements test_smoke.py and test_http_transport.py; only the module import line changes in the L3 move.
+Complements test_smoke.py and test_http_transport.py; only the import line changes in the L3 move.
 """
 
 import json
@@ -11,8 +11,9 @@ os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("BOT_TOKEN", "123456:fake-token")
 
-import pytest  # noqa: E402
-import worker  # noqa: E402
+import pytest
+
+from tezmath_notification import worker
 
 
 def _message(payload: dict) -> MagicMock:
