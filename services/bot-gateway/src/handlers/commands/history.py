@@ -29,7 +29,9 @@ async def history_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(header, parse_mode="Markdown")
 
     for sol in solutions:
-        preview = sol["input_text"][:80] + "..." if len(sol["input_text"]) > 80 else sol["input_text"]
+        preview = (
+            sol["input_text"][:80] + "..." if len(sol["input_text"]) > 80 else sol["input_text"]
+        )
         created = sol["created_at"].strftime("%d.%m.%Y %H:%M")
         caption = f"🔢 `{preview}`\n📅 {created}"
 

@@ -55,7 +55,9 @@ async def send_message(telegram_id: int, text: str) -> bool:
                 return r.status == 200
         except Exception as e:
             # some aiohttp errors print the request URL, which holds the bot token
-            logger.warning(f"Send failed for {telegram_id}: {str(e).replace(settings.bot_token, '***')}")
+            logger.warning(
+                f"Send failed for {telegram_id}: {str(e).replace(settings.bot_token, '***')}"
+            )
             return False
 
 
@@ -67,7 +69,9 @@ async def process_broadcast(message: aio_pika.IncomingMessage):
 
         pool = await get_pool()
         async with pool.acquire() as conn:
-            rows = await conn.fetch("SELECT telegram_id FROM users WHERE is_banned = FALSE ORDER BY id")
+            rows = await conn.fetch(
+                "SELECT telegram_id FROM users WHERE is_banned = FALSE ORDER BY id"
+            )
 
         user_ids = [r["telegram_id"] for r in rows]
         logger.info(f"Broadcast job={job_id}: sending to {len(user_ids)} users")

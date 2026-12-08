@@ -111,7 +111,19 @@ _LATEX_WORDS = frozenset(
 )
 
 _STRONG_MATH = frozenset(
-    {"frac", "dfrac", "partial", "Delta", "delta", "Rightarrow", "cdot", "sqrt", "sum", "int", "oint"}
+    {
+        "frac",
+        "dfrac",
+        "partial",
+        "Delta",
+        "delta",
+        "Rightarrow",
+        "cdot",
+        "sqrt",
+        "sum",
+        "int",
+        "oint",
+    }
 )
 
 _LATEX_UNICODE = {

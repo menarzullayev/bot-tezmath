@@ -31,7 +31,9 @@ async def photo_message_handler(update: Update, context: ContextTypes.DEFAULT_TY
     if not allowed_req:
         await update.message.reply_text(
             t(lang, "limit_exceeded", limit=settings.free_daily_limit),
-            reply_markup=__import__("keyboards.inline", fromlist=["premium_keyboard"]).premium_keyboard(lang),
+            reply_markup=__import__(
+                "keyboards.inline", fromlist=["premium_keyboard"]
+            ).premium_keyboard(lang),
         )
         return
 

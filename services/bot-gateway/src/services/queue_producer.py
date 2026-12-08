@@ -142,7 +142,9 @@ def _build_messages(
     if history:
         if lang == "uz":
             header = "--- Guruh suhbati konteksti (oxirgi xabarlar) ---"
-            footer = "--- Kontekst tugadi ---\n\nYuqoridagi kontekstga asoslanib so'rovga javob bering."
+            footer = (
+                "--- Kontekst tugadi ---\n\nYuqoridagi kontekstga asoslanib so'rovga javob bering."
+            )
             ack = "Tushundim, guruh suhbati kontekstini ko'rib chiqdim."
         else:
             header = "--- Контекст группового чата (последние сообщения) ---"
@@ -178,7 +180,9 @@ def _build_messages(
             }
         )
 
-    fallback = "Rasmda ko'rsatilgan masalani yeching." if lang == "uz" else "Решите задачу на изображении."
+    fallback = (
+        "Rasmda ko'rsatilgan masalani yeching." if lang == "uz" else "Решите задачу на изображении."
+    )
     current_content.append({"type": "text", "text": current_text or fallback})
 
     messages.append({"role": "user", "content": current_content})

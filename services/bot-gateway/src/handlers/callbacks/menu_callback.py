@@ -23,10 +23,16 @@ async def menu_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
     action = query.data.split(":", 1)[1]  # "menu:<action>"
 
     if action == "main":
-        await query.edit_message_text(t(lang, "welcome"), reply_markup=main_menu_keyboard(lang), parse_mode="Markdown")
+        await query.edit_message_text(
+            t(lang, "welcome"), reply_markup=main_menu_keyboard(lang), parse_mode="Markdown"
+        )
 
     elif action == "solve":
-        msg = "✏️ Masalangizni yozing yoki rasm yuboring:" if lang == "uz" else "✏️ Напишите задачу или отправьте фото:"
+        msg = (
+            "✏️ Masalangizni yozing yoki rasm yuboring:"
+            if lang == "uz"
+            else "✏️ Напишите задачу или отправьте фото:"
+        )
         await query.edit_message_text(msg)
 
     elif action == "profile":
@@ -45,11 +51,17 @@ async def menu_callback_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await history_handler(update, context)
 
     elif action == "settings":
-        msg = "⚙️ *Sozlamalar*\n\nTilni tanlang:" if lang == "uz" else "⚙️ *Настройки*\n\nВыберите язык:"
+        msg = (
+            "⚙️ *Sozlamalar*\n\nTilni tanlang:"
+            if lang == "uz"
+            else "⚙️ *Настройки*\n\nВыберите язык:"
+        )
         await query.edit_message_text(msg, parse_mode="Markdown", reply_markup=language_keyboard())
 
     elif action.startswith("lang:"):
         new_lang = action.split(":")[1]
         if new_lang in ("uz", "ru"):
             await update_user_language(user["id"], new_lang)
-            await query.edit_message_text(t(new_lang, "settings_saved"), reply_markup=main_menu_keyboard(new_lang))
+            await query.edit_message_text(
+                t(new_lang, "settings_saved"), reply_markup=main_menu_keyboard(new_lang)
+            )

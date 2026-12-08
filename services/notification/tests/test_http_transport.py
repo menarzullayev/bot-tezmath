@@ -69,12 +69,17 @@ async def test_send_message_request(monkeypatch):
         monkeypatch.setattr(worker, "TELEGRAM_API", base + "/bot1:t")
         assert await worker.send_message(42, "hi *there*") is True
     assert (seen[0]["method"], seen[0]["path"]) == ("POST", "/bot1:t/sendMessage")
-    assert json.loads(seen[0]["body"]) == {"chat_id": 42, "text": "hi *there*", "parse_mode": "Markdown"}
+    assert json.loads(seen[0]["body"]) == {
+        "chat_id": 42,
+        "text": "hi *there*",
+        "parse_mode": "Markdown",
+    }
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "handler", [reply(403, '{"ok": false}'), reply(500), reply(201), reply(302, Location="/x"), drop]
+    "handler",
+    [reply(403, '{"ok": false}'), reply(500), reply(201), reply(302, Location="/x"), drop],
 )
 async def test_send_message_is_false_unless_200(monkeypatch, handler):
     async with serving(handler) as (base, seen):

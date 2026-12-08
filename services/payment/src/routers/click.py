@@ -104,7 +104,9 @@ async def click_complete(
     if error != 0:
         pool = await get_pool()
         async with pool.acquire() as conn:
-            await conn.execute("UPDATE transactions SET status = 'cancelled' WHERE id = $1", merchant_trans_id)
+            await conn.execute(
+                "UPDATE transactions SET status = 'cancelled' WHERE id = $1", merchant_trans_id
+            )
         return {"error": 0, "error_note": "Cancelled"}
 
     pool = await get_pool()
