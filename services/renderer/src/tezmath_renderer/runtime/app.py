@@ -2,20 +2,21 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from tezmath_renderer.presentation.api.render import router
+from tezmath_renderer.runtime import probes
 from tezmath_renderer.shared import observability
 from tezmath_renderer.shared.config import get_settings
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # The renderer has no database; ready means startup completed (0008.22: no external call here).
+    # Probes on loopback in the uvicorn loop; ready once startup completes (no database here).
+    runner = await probes.serve(get_settings().probe_port)
     observability.mark_ready()
     yield
     observability.mark_not_ready()
+    await runner.cleanup()
 
 
 observability.configure_logging()
@@ -36,20 +37,3 @@ async def count_requests(
         route=template, status=f"{response.status_code // 100}xx"
     ).inc()
     return response
-
-
-@app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-@app.get("/ready")
-async def ready() -> Response:
-    if observability.is_ready():
-        return JSONResponse({"status": "ready"})
-    return JSONResponse({"status": "not ready"}, status_code=503)
-
-
-@app.get("/metrics")
-async def metrics() -> Response:
-    return Response(generate_latest(observability.registry), media_type=CONTENT_TYPE_LATEST)
