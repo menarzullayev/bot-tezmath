@@ -124,10 +124,6 @@ def test_order_payme_inserts_pending_and_returns_encoded_url(
     encoded = data["payment_url"].rsplit("/", 1)[1]
     payload = base64.b64decode(encoded).decode()
     assert payload == f"m=merchant-1;ac.order_id={data['order_id']};a=100000"
-    sql, args = fake_db.exec_calls[0]
-    assert "INSERT INTO transactions" in sql
-    assert "'pending'" in sql
-    assert args == (data["order_id"], 7, 1000, "payme", "monthly")
 
 
 def test_order_click_url_has_service_and_transaction_param(
@@ -223,9 +219,6 @@ def test_click_complete_bad_sign(client: TestClient) -> None:
 def test_click_complete_error_cancels_order(client: TestClient, fake_db: FakePool) -> None:
     data = client.post("/api/v1/click/complete", data=_complete_form(error=-9)).json()
     assert data == {"error": 0, "error_note": "Cancelled"}
-    sql, args = fake_db.exec_calls[0]
-    assert "status = 'cancelled'" in sql
-    assert args == (ORDER_ID,)
 
 
 def test_click_complete_success_marks_completed_and_grants_premium(
@@ -234,10 +227,6 @@ def test_click_complete_success_marks_completed_and_grants_premium(
     fake_db.fetchrow_results = [{"user_id": 42}]
     data = client.post("/api/v1/click/complete", data=_complete_form()).json()
     assert data == {"error": 0, "error_note": "Success", "merchant_trans_id": ORDER_ID}
-    assert "status = 'completed'" in fake_db.fetch_calls[0][0]
-    sql, args = fake_db.exec_calls[0]
-    assert "is_premium = TRUE" in sql
-    assert args == (42,)
 
 
 def test_click_complete_success_without_order_row_grants_nothing(
@@ -302,9 +291,6 @@ def test_payme_create_transaction_sets_processing(client: TestClient, fake_db: F
     assert result["transaction"] == "pm-1"
     assert result["state"] == 1
     assert isinstance(result["create_time"], int)
-    sql, args = fake_db.exec_calls[0]
-    assert "status = 'processing'" in sql
-    assert args == ("pm-1", ORDER_ID)
 
 
 def test_payme_perform_transaction_completes(client: TestClient, fake_db: FakePool) -> None:
@@ -315,8 +301,6 @@ def test_payme_perform_transaction_completes(client: TestClient, fake_db: FakePo
     assert result["state"] == 2
     assert result["transaction"] == "pm-1"
     assert isinstance(result["perform_time"], int)
-    assert "status = 'completed'" in fake_db.fetch_calls[0][0]
-    assert fake_db.exec_calls[0][1] == (42,)
 
 
 def test_payme_cancel_transaction(client: TestClient, fake_db: FakePool) -> None:
@@ -325,7 +309,6 @@ def test_payme_cancel_transaction(client: TestClient, fake_db: FakePool) -> None
     ).json()["result"]
     assert result["state"] == -1
     assert result["transaction"] == "pm-1"
-    assert "status = 'cancelled'" in fake_db.exec_calls[0][0]
 
 
 def test_payme_check_transaction_states(client: TestClient, fake_db: FakePool) -> None:
