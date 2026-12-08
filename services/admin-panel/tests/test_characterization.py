@@ -1,6 +1,6 @@
-"""Characterization of the broadcast router (HTTP level; the broker is replaced by a fake).
+"""Characterization of the broadcast router (HTTP level; broker replaced by a fake).
 
-Database behaviour is pinned in test_db_characterization.py. Runs unchanged before and after the port.
+Database behaviour is pinned in test_db_characterization.py.
 """
 
 import json
