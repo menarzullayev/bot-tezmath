@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi==0.165.0",
+    "pydantic==2.14.4",
     "uvicorn[standard]==0.55.0",
     "matplotlib==3.11.2",
     "boto3==1.44.13",
@@ -21,8 +22,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_renderer"
 
 [tool.ruff]
 line-length = 100
@@ -37,9 +42,6 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
-# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
-"src/main.py" = ["B904", "S105"]
-"tests/test_smoke.py" = ["I001"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -47,11 +49,41 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
+
+plugins = ["pydantic.mypy"]
+
+# boto3 ships no py.typed or stubs in this lock; the untyped import is accepted, nothing else is hidden
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*"]
 ignore_missing_imports = true
 
-# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
-[[tool.mypy.overrides]]
-module = [
-    "main",
+[tool.importlinter]
+root_packages = ["tezmath_renderer"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure, presentation or runtime"
+type = "forbidden"
+source_modules = ["tezmath_renderer.modules.rendering.domain"]
+forbidden_modules = [
+    "tezmath_renderer.modules.rendering.application",
+    "tezmath_renderer.modules.rendering.infrastructure",
+    "tezmath_renderer.presentation",
+    "tezmath_renderer.runtime",
 ]
-ignore_errors = true
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure, presentation or runtime"
+type = "forbidden"
+source_modules = ["tezmath_renderer.modules.rendering.application"]
+forbidden_modules = [
+    "tezmath_renderer.modules.rendering.infrastructure",
+    "tezmath_renderer.presentation",
+    "tezmath_renderer.runtime",
+]
+
+[tool.deptry.per_rule_ignores]
+# uvicorn is the server in the Dockerfile CMD
+DEP002 = ["uvicorn"]
+
+[tool.deptry]
+known_first_party = ["tezmath_renderer"]

@@ -1293,11 +1293,12 @@ wheels = [
 [[package]]
 name = "tezmath-renderer"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "boto3" },
     { name = "fastapi" },
     { name = "matplotlib" },
+    { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -1318,6 +1319,7 @@ requires-dist = [
     { name = "boto3", specifier = "==1.44.13" },
     { name = "fastapi", specifier = "==0.165.0" },
     { name = "matplotlib", specifier = "==3.11.2" },
+    { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.3" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.55.0" },
 ]
