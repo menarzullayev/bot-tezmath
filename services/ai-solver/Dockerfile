@@ -17,4 +17,4 @@ ENV PYTHONPATH=/app/src
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-CMD ["python", "src/worker.py"]
+CMD ["python", "-m", "tezmath_ai_solver.worker"]

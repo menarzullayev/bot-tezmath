@@ -1,4 +1,4 @@
-"""Run the real anthropic SDK client against a mock HTTP transport (request and response parsing)."""
+"""Run the real anthropic SDK client against a mock HTTP transport (request/response parsing)."""
 
 import json
 
@@ -28,7 +28,7 @@ async def test_claude_solver_wire_format_against_real_sdk_client():
             },
         )
 
-    from solvers.claude import MODEL, ClaudeSolver
+    from tezmath_ai_solver.solvers.claude import MODEL, ClaudeSolver
 
     solver = ClaudeSolver()
     solver._client = anthropic.AsyncAnthropic(

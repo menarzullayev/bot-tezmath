@@ -15,11 +15,12 @@ os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("ANTHROPIC_API_KEY", "test-key")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 
-import pytest  # noqa: E402
-import worker  # noqa: E402
-from solvers.base import SolverResult  # noqa: E402
-from solvers.claude import ClaudeSolver  # noqa: E402
-from solvers.fallback import FallbackSolver  # noqa: E402
+import pytest
+
+from tezmath_ai_solver import worker
+from tezmath_ai_solver.solvers.base import SolverResult
+from tezmath_ai_solver.solvers.claude import ClaudeSolver
+from tezmath_ai_solver.solvers.fallback import FallbackSolver
 
 
 class _Ctx:
@@ -173,7 +174,7 @@ async def test_fallback_raises_when_all_fail() -> None:
     only = AsyncMock()
     only.solve = AsyncMock(side_effect=RuntimeError("down"))
     chain._solvers = [only]
-    with pytest.raises(RuntimeError, match="All solvers failed. Last error: down"):
+    with pytest.raises(RuntimeError, match=r"All solvers failed\. Last error: down"):
         await FallbackSolver.solve(chain, "q")
 
 

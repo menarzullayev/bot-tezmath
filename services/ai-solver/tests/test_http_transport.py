@@ -11,9 +11,10 @@ import json
 from contextlib import asynccontextmanager
 
 import pytest
-import renderer_client  # noqa: E402
 from aiohttp import web
 from aiohttp.test_utils import TestServer
+
+from tezmath_ai_solver import renderer_client
 
 
 @asynccontextmanager

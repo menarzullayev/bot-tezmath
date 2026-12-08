@@ -2,25 +2,25 @@
 
 import logging
 
-from solvers.base import BaseSolver, SolverResult
-from solvers.claude import ClaudeSolver
+from tezmath_ai_solver.solvers.base import BaseSolver, SolverResult
+from tezmath_ai_solver.solvers.claude import ClaudeSolver
 
 logger = logging.getLogger(__name__)
 
 
 class FallbackSolver(BaseSolver):
-    def __init__(self):
+    def __init__(self) -> None:
         self._solvers: list[BaseSolver] = [ClaudeSolver()]
         self._try_optional_solvers()
 
-    def _try_optional_solvers(self):
-        from config import get_settings
+    def _try_optional_solvers(self) -> None:
+        from tezmath_ai_solver.config import get_settings
 
         s = get_settings()
 
         if s.openai_api_key:
             try:
-                from solvers.gpt4o import GPT4oSolver
+                from tezmath_ai_solver.solvers.gpt4o import GPT4oSolver
 
                 self._solvers.append(GPT4oSolver())
             except ImportError:
@@ -28,7 +28,7 @@ class FallbackSolver(BaseSolver):
 
         if s.gemini_api_key:
             try:
-                from solvers.gemini import GeminiSolver
+                from tezmath_ai_solver.solvers.gemini import GeminiSolver
 
                 self._solvers.append(GeminiSolver())
             except ImportError:
