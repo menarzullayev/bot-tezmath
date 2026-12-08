@@ -12,13 +12,13 @@ os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret-0123")
 os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 
-import aio_pika  # noqa: E402
-import asyncpg  # noqa: E402
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import aio_pika
+import asyncpg
+import pytest
+from fastapi.testclient import TestClient
 
-from main import app  # noqa: E402
-from auth import create_token  # noqa: E402
+from admin_panel.auth import create_token
+from admin_panel.main import app
 
 
 class FakePool:
@@ -34,7 +34,7 @@ class FakePool:
         self.fetchval_results = []
         self.calls = []
 
-    def acquire(self) -> "_Acquire":
+    def acquire(self) -> _Acquire:
         return _Acquire(self)
 
 
@@ -102,15 +102,28 @@ def test_users_list_requires_token(client: TestClient) -> None:
 
 
 def test_users_list_defaults(client: TestClient, auth: dict[str, str], fake_db: FakePool) -> None:
-    fake_db.fetch_results = [[{"id": 1, "telegram_id": 10, "username": "a", "full_name": "A",
-                               "is_premium": False, "is_banned": False, "created_at": "x"}]]
+    fake_db.fetch_results = [
+        [
+            {
+                "id": 1,
+                "telegram_id": 10,
+                "username": "a",
+                "full_name": "A",
+                "is_premium": False,
+                "is_banned": False,
+                "created_at": "x",
+            }
+        ]
+    ]
     fake_db.fetchval_results = [1]
     data = client.get("/api/v1/users", headers=auth).json()
     assert data["total"] == 1
     assert data["page"] == 1
     assert data["items"][0]["id"] == 1
     kind, sql, args = fake_db.calls[0]
-    assert kind == "fetch" and "FROM users" in sql and "WHERE" not in sql
+    assert kind == "fetch"
+    assert "FROM users" in sql
+    assert "WHERE" not in sql
     assert args == (50, 0)
     assert fake_db.calls[1][0] == "fetchval"
 
@@ -145,7 +158,9 @@ def test_user_ban_toggle(client: TestClient, auth: dict[str, str], fake_db: Fake
 # --- analytics --------------------------------------------------------------
 
 
-def test_analytics_overview_shape(client: TestClient, auth: dict[str, str], fake_db: FakePool) -> None:
+def test_analytics_overview_shape(
+    client: TestClient, auth: dict[str, str], fake_db: FakePool
+) -> None:
     fake_db.fetchrow_results = [
         {"total": 10, "premium": 2, "today_new": 1, "week_new": 3},
         {"total": 50, "today": 4, "avg_rating": 4.5},
@@ -212,7 +227,9 @@ class _FakeExchange:
 
 
 class _FakeChannel:
-    def __init__(self, sink: list[tuple[aio_pika.Message, str]], declared: list[tuple[str, bool]]) -> None:
+    def __init__(
+        self, sink: list[tuple[aio_pika.Message, str]], declared: list[tuple[str, bool]]
+    ) -> None:
         self.default_exchange = _FakeExchange(sink)
         self.declared = declared
 
@@ -221,11 +238,13 @@ class _FakeChannel:
 
 
 class _FakeConnection:
-    def __init__(self, sink: list[tuple[aio_pika.Message, str]], declared: list[tuple[str, bool]]) -> None:
+    def __init__(
+        self, sink: list[tuple[aio_pika.Message, str]], declared: list[tuple[str, bool]]
+    ) -> None:
         self.sink = sink
         self.declared = declared
 
-    async def __aenter__(self) -> "_FakeConnection":
+    async def __aenter__(self) -> _FakeConnection:
         return self
 
     async def __aexit__(self, *exc: object) -> None:
@@ -261,13 +280,15 @@ def test_broadcast_rejects_blank_message(
 def test_broadcast_publishes_durable_job(
     client: TestClient, auth: dict[str, str], broker: dict[str, Any]
 ) -> None:
-    resp = client.post("/api/v1/broadcast", headers=auth, json={"message": "hi", "target": "premium"})
+    resp = client.post(
+        "/api/v1/broadcast", headers=auth, json={"message": "hi", "target": "premium"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["status"] == "queued"
     assert len(data["job_id"]) == 36
     assert broker["declared"] == [("notification.broadcast", True)]
-    (message, routing_key), = broker["published"]
+    ((message, routing_key),) = broker["published"]
     assert routing_key == "notification.broadcast"
     assert json.loads(message.body) == {
         "job_id": data["job_id"],

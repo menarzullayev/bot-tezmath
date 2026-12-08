@@ -1,7 +1,7 @@
 from functools import lru_cache
 
 import asyncpg
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _pool: asyncpg.Pool | None = None
 
@@ -9,13 +9,12 @@ _pool: asyncpg.Pool | None = None
 class DBSettings(BaseSettings):
     database_url: str
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 @lru_cache
 def get_db_settings() -> DBSettings:
-    return DBSettings()
+    return DBSettings()  # type: ignore[call-arg]  # pydantic-settings reads required fields from env; mypy cannot see it
 
 
 async def get_pool() -> asyncpg.Pool:

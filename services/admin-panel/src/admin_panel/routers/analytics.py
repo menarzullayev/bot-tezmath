@@ -1,12 +1,15 @@
-from auth import verify_token
-from db import get_pool
+from typing import Any
+
 from fastapi import APIRouter, Depends
+
+from admin_panel.auth import verify_token
+from admin_panel.db import get_pool
 
 router = APIRouter(dependencies=[Depends(verify_token)])
 
 
 @router.get("/overview")
-async def overview():
+async def overview() -> dict[str, Any]:
     pool = await get_pool()
     async with pool.acquire() as conn:
         users = await conn.fetchrow(
@@ -26,7 +29,8 @@ async def overview():
         )
         revenue = await conn.fetchrow(
             """SELECT
-                COALESCE(SUM(amount) FILTER (WHERE created_at >= date_trunc('month', NOW())), 0) AS monthly,
+                COALESCE(SUM(amount) FILTER (WHERE created_at >= date_trunc('month', NOW())), 0)
+                    AS monthly,
                 COALESCE(SUM(amount), 0) AS total
                FROM transactions WHERE status = 'completed'"""
         )
@@ -39,7 +43,7 @@ async def overview():
 
 
 @router.get("/daily")
-async def daily_stats(days: int = 30):
+async def daily_stats(days: int = 30) -> list[dict[str, Any]]:
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(

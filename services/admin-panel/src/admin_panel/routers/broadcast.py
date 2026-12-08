@@ -4,10 +4,11 @@ import uuid
 from functools import lru_cache
 
 import aio_pika
-from auth import verify_token
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from admin_panel.auth import verify_token
 
 router = APIRouter(dependencies=[Depends(verify_token)])
 logger = logging.getLogger(__name__)
@@ -16,13 +17,12 @@ logger = logging.getLogger(__name__)
 class BroadcastSettings(BaseSettings):
     rabbitmq_url: str
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 @lru_cache
 def get_settings() -> BroadcastSettings:
-    return BroadcastSettings()
+    return BroadcastSettings()  # type: ignore[call-arg]  # pydantic-settings reads required fields from env; mypy cannot see it
 
 
 class BroadcastRequest(BaseModel):
@@ -31,7 +31,7 @@ class BroadcastRequest(BaseModel):
 
 
 @router.post("")
-async def send_broadcast(req: BroadcastRequest):
+async def send_broadcast(req: BroadcastRequest) -> dict[str, str]:
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
@@ -52,8 +52,8 @@ async def send_broadcast(req: BroadcastRequest):
                 ),
                 routing_key="notification.broadcast",
             )
-    except Exception as e:
-        logger.error(f"Broadcast queue error: {e}")
-        raise HTTPException(status_code=500, detail="Queue error")
+    except Exception as exc:
+        logger.error(f"Broadcast queue error: {exc}")
+        raise HTTPException(status_code=500, detail="Queue error") from exc
 
     return {"job_id": job_id, "status": "queued"}
