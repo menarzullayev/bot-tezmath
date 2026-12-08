@@ -1,11 +1,13 @@
 import base64
 import logging
+import re
+from typing import Any
 
 import anthropic
-from solvers.base import BaseSolver, SolverResult
-from solvers.prompts import build_system_prompt, build_user_message
 
-from config import get_settings
+from tezmath_ai_solver.modules.solving.domain.prompts import build_system_prompt, build_user_message
+from tezmath_ai_solver.modules.solving.domain.result import BaseSolver, SolverResult
+from tezmath_ai_solver.shared.config import get_settings
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -14,7 +16,7 @@ MODEL = "claude-sonnet-4-6"
 
 
 class ClaudeSolver(BaseSolver):
-    def __init__(self):
+    def __init__(self) -> None:
         self._client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
 
     async def solve(
@@ -32,7 +34,9 @@ class ClaudeSolver(BaseSolver):
             messages=messages,
         )
 
-        solution_text = response.content[0].text
+        # the SDK types content as a union of block kinds; the first block of this request is text
+        first: Any = response.content[0]
+        solution_text: str = first.text
         tokens = response.usage.input_tokens + response.usage.output_tokens
 
         latex_source = self._extract_latex(solution_text)
@@ -46,8 +50,8 @@ class ClaudeSolver(BaseSolver):
             tokens_used=tokens,
         )
 
-    def _build_messages(self, problem_text: str, image_data: bytes | None) -> list:
-        content: list = []
+    def _build_messages(self, problem_text: str, image_data: bytes | None) -> list[Any]:
+        content: list[Any] = []
 
         if image_data:
             content.append(
@@ -67,7 +71,5 @@ class ClaudeSolver(BaseSolver):
         return [{"role": "user", "content": content}]
 
     def _extract_latex(self, text: str) -> str | None:
-        import re
-
         blocks = re.findall(r"\$\$(.*?)\$\$", text, re.DOTALL)
         return "\n\n".join(blocks) if blocks else None

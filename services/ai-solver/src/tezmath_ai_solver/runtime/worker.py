@@ -1,28 +1,27 @@
 import asyncio
 import base64
+import contextlib
 import json
 import logging
+from typing import Any
 
 import aio_pika
-import asyncpg
-from renderer_client import render_latex
-from solvers.fallback import FallbackSolver
+from aio_pika.abc import AbstractIncomingMessage
 
-from config import get_settings
+from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolver
+from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
+from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import render_latex
+from tezmath_ai_solver.shared.config import get_settings
+from tezmath_ai_solver.shared.db import get_pool
 
-settings = get_settings()
 logger = logging.getLogger(__name__)
 
 SOLVER_QUEUE = "solver.tasks"
-solver = FallbackSolver()
-_pool: asyncpg.Pool | None = None
 
 
-async def get_pool() -> asyncpg.Pool:
-    global _pool
-    if _pool is None:
-        _pool = await asyncpg.create_pool(dsn=settings.database_url, min_size=2, max_size=10)
-    return _pool
+settings = get_settings()
+# GPT-4o and Gemini providers never existed in this repo; their optional branch was dead code
+solver = FallbackSolver([ClaudeSolver()])
 
 
 async def save_solution(
@@ -32,7 +31,9 @@ async def save_solution(
     async with pool.acquire() as conn:
         row = await conn.fetchrow(
             """
-            INSERT INTO solutions (user_id, input_type, input_text, solution_text, model_used, tokens_used, created_at)
+            INSERT INTO solutions
+                (user_id, input_type, input_text, solution_text,
+                model_used, tokens_used, created_at)
             VALUES ($1, $2, $3, $4, $5, $6, NOW())
             RETURNING id
             """,
@@ -43,13 +44,13 @@ async def save_solution(
             model,
             tokens,
         )
-        return row["id"]
+        return int(row["id"])
 
 
-async def process_task(message: aio_pika.IncomingMessage):
+async def process_task(message: AbstractIncomingMessage) -> None:
     async with message.process(requeue=True):
         try:
-            payload = json.loads(message.body)
+            payload: dict[str, Any] = json.loads(message.body)
             user_id = payload["user_id"]
             lang = payload.get("lang", "uz")
             input_type = payload["input_type"]
@@ -82,7 +83,8 @@ async def process_task(message: aio_pika.IncomingMessage):
                 "render_url": render_url,
             }
 
-            await message.channel.default_exchange.publish(
+            channel: Any = message.channel
+            await channel.default_exchange.publish(
                 aio_pika.Message(
                     body=json.dumps(response).encode(),
                     correlation_id=message.correlation_id,
@@ -91,7 +93,8 @@ async def process_task(message: aio_pika.IncomingMessage):
             )
 
             logger.info(
-                f"Task done: solution_id={solution_id} model={result.model_used} tokens={result.tokens_used}"
+                f"Task done: solution_id={solution_id} model={result.model_used} "
+                f"tokens={result.tokens_used}"
             )
 
         except Exception as e:
@@ -101,19 +104,18 @@ async def process_task(message: aio_pika.IncomingMessage):
                 "solution_text": "❌ Yechimda xatolik yuz berdi.",
                 "solution_id": 0,
             }
-            try:
-                await message.channel.default_exchange.publish(
+            with contextlib.suppress(Exception):
+                error_channel: Any = message.channel
+                await error_channel.default_exchange.publish(
                     aio_pika.Message(
                         body=json.dumps(error_response).encode(),
                         correlation_id=message.correlation_id,
                     ),
                     routing_key=message.reply_to,
                 )
-            except Exception:
-                pass
 
 
-async def main():
+async def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )

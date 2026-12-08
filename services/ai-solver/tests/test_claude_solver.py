@@ -14,7 +14,7 @@ async def test_claude_solver_returns_result():
         instance = mock_anthropic.return_value
         instance.messages.create = AsyncMock(return_value=mock_response)
 
-        from solvers.claude import ClaudeSolver
+        from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
 
         solver = ClaudeSolver()
         result = await solver.solve("x + 3 = 8", lang="uz")
@@ -35,7 +35,7 @@ async def test_claude_solver_with_image():
         instance = mock_anthropic.return_value
         instance.messages.create = AsyncMock(return_value=mock_response)
 
-        from solvers.claude import ClaudeSolver
+        from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
 
         solver = ClaudeSolver()
         result = await solver.solve("", image_data=b"fake_image_data", lang="ru")

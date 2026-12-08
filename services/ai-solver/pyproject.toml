@@ -23,8 +23,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_ai_solver"
 
 [tool.ruff]
 line-length = 100
@@ -39,13 +43,8 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
-# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
-"src/config.py" = ["S105"]
-"src/solvers/claude.py" = ["I001"]
-"src/solvers/prompts.py" = ["E501", "RUF001"]
-"src/worker.py" = ["E501", "I001", "S110", "SIM105"]
-"tests/test_claude_wire.py" = ["E501"]
-"tests/test_http_transport.py" = ["I001", "RUF100"]
+# natural-language prompt text (Uzbek and Russian): long lines and Cyrillic letters are intentional
+"src/tezmath_ai_solver/modules/solving/domain/prompts.py" = ["E501", "RUF001"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -53,15 +52,39 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
+
+plugins = ["pydantic.mypy"]
+
+# asyncpg ships no py.typed or stubs; the untyped import is accepted, nothing else is hidden
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*"]
 ignore_missing_imports = true
 
-# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
-[[tool.mypy.overrides]]
-module = [
-    "config",
-    "renderer_client",
-    "solvers",
-    "solvers.*",
-    "worker",
+[tool.importlinter]
+root_packages = ["tezmath_ai_solver"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure, presentation or runtime"
+type = "forbidden"
+source_modules = ["tezmath_ai_solver.modules.solving.domain"]
+forbidden_modules = [
+    "tezmath_ai_solver.modules.solving.application",
+    "tezmath_ai_solver.modules.solving.infrastructure",
+    "tezmath_ai_solver.runtime",
 ]
-ignore_errors = true
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure or runtime"
+type = "forbidden"
+source_modules = ["tezmath_ai_solver.modules.solving.application"]
+forbidden_modules = [
+    "tezmath_ai_solver.modules.solving.infrastructure",
+    "tezmath_ai_solver.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["tezmath_ai_solver"]
+
+[tool.deptry.per_rule_ignores]
+# sentry-sdk and python-json-logger are wired in PR3 (0008.22 observability), not used yet
+DEP002 = ["sentry-sdk", "python-json-logger"]

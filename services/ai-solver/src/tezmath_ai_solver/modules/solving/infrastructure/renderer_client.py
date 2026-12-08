@@ -2,7 +2,7 @@ import logging
 
 import aiohttp
 
-from config import get_settings
+from tezmath_ai_solver.shared.config import get_settings
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -22,7 +22,8 @@ async def render_latex(latex_source: str) -> str | None:
             if not 200 <= resp.status < 300:
                 raise RuntimeError(f"HTTP {resp.status}")
             data = await resp.json(content_type=None)
-            return data.get("url")
+            url: str | None = data.get("url")
+            return url
     except Exception as e:
         logger.warning(f"Renderer error: {e}")
         return None
