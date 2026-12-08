@@ -13,7 +13,7 @@ os.environ.setdefault("BOT_TOKEN", "123456:fake-token")
 
 import pytest
 
-from tezmath_notification import worker
+from tezmath_notification.runtime import worker
 
 
 def _message(payload: dict) -> MagicMock:
