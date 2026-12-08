@@ -20,7 +20,7 @@ jobs:
       diff-cover-min: 0
       required-files: false
       fluent-check: false
-      # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it
+      # shortcut: health binds 127.0.0.1 only (0008.22), no reachable port for the docker smoke; upgrade if 0.0.0.0 is decided
       docker-build: false
       smoke-env: |
         BOT_TOKEN=123456:fake_token_for_ci
@@ -83,7 +83,7 @@ jobs:
       import-linter: true
       deptry: true
       coverage-source: src
-      diff-cover-min: 0
+      diff-cover-min: 80
       required-files: false
       fluent-check: false
       # shortcut: no HTTP /health in this process yet, docker smoke off until PR3 (0008.22) adds it

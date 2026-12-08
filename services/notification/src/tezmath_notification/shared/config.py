@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     rabbitmq_url: str
     database_url: str
     bot_token: str
+    health_port: int = 8080
+    sentry_dsn: str = ""
+    hc_ping_key: str = ""
+    hc_slug: str = ""
 
 
 @lru_cache

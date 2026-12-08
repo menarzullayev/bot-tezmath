@@ -15,13 +15,16 @@ from tezmath_notification.modules.notifications.infrastructure.recipients import
 from tezmath_notification.modules.notifications.infrastructure.telegram import (
     send_message as telegram_send,
 )
+from tezmath_notification.runtime import health
+from tezmath_notification.shared import observability
 from tezmath_notification.shared.config import get_settings
 from tezmath_notification.shared.db import get_pool
 
-logging.basicConfig(level=logging.INFO)
+observability.configure_logging()
 logger = logging.getLogger(__name__)
 
 settings = get_settings()
+observability.init_sentry(settings.sentry_dsn)
 TELEGRAM_API = f"https://api.telegram.org/bot{settings.bot_token}"
 
 
@@ -44,6 +47,12 @@ async def process_broadcast(message: AbstractIncomingMessage) -> None:
 
 
 async def main() -> None:
+    runner = await health.serve(settings.health_port)
+    heartbeat = None
+    if settings.hc_ping_key and settings.hc_slug:
+        heartbeat = asyncio.create_task(
+            health.heartbeat_loop(settings.hc_ping_key, settings.hc_slug)
+        )
     connection = await aio_pika.connect_robust(settings.rabbitmq_url)
     channel = await connection.channel()
     await channel.set_qos(prefetch_count=1)
@@ -52,7 +61,12 @@ async def main() -> None:
     await queue.consume(process_broadcast)
 
     logger.info("Notification worker started")
-    await asyncio.Future()
+    try:
+        await asyncio.Future()
+    finally:
+        if heartbeat is not None:
+            heartbeat.cancel()
+        await runner.cleanup()
 
 
 if __name__ == "__main__":
