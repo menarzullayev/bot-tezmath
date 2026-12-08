@@ -1,7 +1,8 @@
 """Boot smoke checks for the renderer (FastAPI + matplotlib + boto3)."""
 
-import main
 from fastapi.testclient import TestClient
+
+from tezmath_renderer import main
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 

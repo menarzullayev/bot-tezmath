@@ -8,7 +8,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 matplotlib.use("Agg")
 
@@ -19,12 +19,12 @@ logger = logging.getLogger(__name__)
 class Settings(BaseSettings):
     s3_endpoint: str = "http://minio:9000"
     s3_bucket: str = "tezmath"
+    # local-dev defaults only; production sets these in the environment
     s3_access_key: str = "minioadmin"
-    s3_secret_key: str = "minioadmin"
+    s3_secret_key: str = "minioadmin"  # noqa: S105
     public_url: str = "http://localhost:9000"
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 @lru_cache
@@ -86,7 +86,7 @@ def upload_to_s3(data: bytes, filename: str) -> str:
 
 
 @app.post("/render", response_model=RenderResponse)
-async def render_endpoint(req: RenderRequest):
+async def render_endpoint(req: RenderRequest) -> RenderResponse:
     try:
         png_data = latex_to_png(req.latex, req.dpi, req.fontsize)
         filename = f"{uuid.uuid4()}.png"
@@ -95,9 +95,9 @@ async def render_endpoint(req: RenderRequest):
         return RenderResponse(url=url, filename=filename)
     except Exception as e:
         logger.error(f"Render error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok"}
