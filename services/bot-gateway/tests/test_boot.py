@@ -35,9 +35,11 @@ def test_setup_logging_emits_json(capsys):
 
 
 def test_build_dispatcher_registers_all_handlers():
+    from aiogram import Bot
+
     from tezmath_gateway.runtime.wiring import build_container
 
-    dp = build_dispatcher(build_container())
+    dp = build_dispatcher(build_container(Bot(token="123456:TEST")))
     routers = dp.sub_routers
     registered = sum(
         len(r.message.handlers)
@@ -46,9 +48,9 @@ def test_build_dispatcher_registers_all_handlers():
         for r in routers
     )
     assert registered >= 12
-    assert (
-        registered == 15
-    )  # 7 commands, text, photo, pdf, successful payment, 3 callbacks, pre-checkout
+    # 9 commands (incl. admin /broadcast, /ban), text, photo, pdf, payment,
+    # 3 callbacks, pre-checkout
+    assert registered == 17
 
 
 class _Store:

@@ -83,6 +83,14 @@ class SqlUserStore:
                 .values(is_banned=1, updated_at=utcnow())
             )
 
+    async def active_telegram_ids(self) -> list[int]:
+        engine = await get_engine()
+        async with engine.connect() as conn:
+            result = await conn.execute(
+                select(users.c.telegram_id).where(users.c.is_banned == 0).order_by(users.c.id)
+            )
+            return [int(value) for value in result.scalars()]
+
     async def is_banned(self, telegram_id: int) -> bool:
         engine = await get_engine()
         async with engine.connect() as conn:

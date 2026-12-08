@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from aiogram import Bot
 from aiogram.filters import CommandObject
 from aiogram.types import InaccessibleMessage
 
@@ -112,7 +113,7 @@ class FakePayments:
 
 
 def make_container(**overrides) -> Container:
-    base = build_container()
+    base = build_container(Bot(token="123456:TEST"))
     defaults = {
         "solver": FakeSolver(),
         "renderer": FakeRenderer(),
@@ -339,16 +340,13 @@ async def test_admin_panel_for_admin(db, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_broadcast_and_ban_are_not_wired(db):
-    """Pinned: broadcast/ban are kept but NOT registered (owner decision pending)."""
+async def test_broadcast_and_ban_are_registered(db):
+    """0008.57: admin /broadcast and /ban are on the commands router; the handler checks admin."""
     from tezmath_gateway.presentation.routers import commands
 
     registered = {getattr(h.callback, "__name__", "") for h in commands.router.message.handlers}
-    assert "broadcast_handler" not in registered
-    assert "ban_handler" not in registered
-    # present as functions, deliberately not on the router
-    assert callable(commands.ban_handler)
-    assert callable(commands.broadcast_handler)
+    assert "broadcast_handler" in registered
+    assert "ban_handler" in registered
 
 
 # ---- callbacks --------------------------------------------------------------------------
