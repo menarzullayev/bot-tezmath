@@ -60,12 +60,14 @@ jobs:
       smoke-port: "8001"
 
   payment:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.4
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.5
     with:
       working-directory: services/payment
       coverage-source: src
       import-linter: true
       deptry: true
+      alembic-roundtrip: true
+      db-matrix: true
       diff-cover-min: 80
       required-files: true
       fluent-check: false

@@ -7,7 +7,7 @@ from tezmath_payment.modules.orders.application.create_order import create_order
 from tezmath_payment.modules.orders.domain.checkout import UnknownPaymentMethodError
 from tezmath_payment.modules.orders.infrastructure.repository import OrderRepository
 from tezmath_payment.shared.config import get_settings
-from tezmath_payment.shared.db import get_pool
+from tezmath_payment.shared.db import get_engine
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ class OrderResponse(BaseModel):
 
 @router.post("", response_model=OrderResponse, dependencies=[Depends(verify_internal_key)])
 async def create_order_endpoint(req: OrderRequest) -> OrderResponse:
-    repo = OrderRepository(await get_pool())
+    repo = OrderRepository(await get_engine())
     try:
         order_id, payment_url = await create_order(
             repo,

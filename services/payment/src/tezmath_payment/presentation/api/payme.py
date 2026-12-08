@@ -11,7 +11,7 @@ from tezmath_payment.modules.payme.domain.rpc import (
 )
 from tezmath_payment.modules.payme.infrastructure.repository import PaymeRepository
 from tezmath_payment.shared.config import get_settings
-from tezmath_payment.shared.db import get_pool
+from tezmath_payment.shared.db import get_engine
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ async def payme_handler(request: Request) -> dict[str, Any]:
     rpc_id = body.get("id")
 
     try:
-        result = await dispatch(PaymeRepository(await get_pool()), method, params)
+        result = await dispatch(PaymeRepository(await get_engine()), method, params)
     except UnknownPaymeMethodError:
         return {
             "jsonrpc": "2.0",
