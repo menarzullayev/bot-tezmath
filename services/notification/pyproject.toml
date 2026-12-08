@@ -20,8 +20,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_notification"
 
 [tool.ruff]
 line-length = 100
@@ -44,3 +48,29 @@ files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
 ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_packages = ["tezmath_notification"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure or presentation"
+type = "forbidden"
+source_modules = ["tezmath_notification.modules.notifications.domain"]
+forbidden_modules = [
+    "tezmath_notification.modules.notifications.application",
+    "tezmath_notification.modules.notifications.infrastructure",
+    "tezmath_notification.runtime",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure or runtime"
+type = "forbidden"
+source_modules = ["tezmath_notification.modules.notifications.application"]
+forbidden_modules = [
+    "tezmath_notification.modules.notifications.infrastructure",
+    "tezmath_notification.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["tezmath_notification"]

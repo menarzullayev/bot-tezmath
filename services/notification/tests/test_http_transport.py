@@ -13,7 +13,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from tezmath_notification import worker
+from tezmath_notification.runtime import worker
 
 
 @asynccontextmanager
