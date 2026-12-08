@@ -39,3 +39,9 @@ def get_db_settings() -> DBSettings:
 @lru_cache
 def get_broadcast_settings() -> BroadcastSettings:
     return BroadcastSettings()
+
+
+class ObservabilitySettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    sentry_dsn: str = ""

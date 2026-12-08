@@ -12,6 +12,8 @@ dependencies = [
     "PyJWT>=2.15.1,<3",
     "python-multipart>=0.0.34,<0.1",
     "sentry-sdk>=3.0.2,<4",
+    "structlog>=26.1.0,<27",
+    "prometheus-client>=0.26.0,<0.27",
 ]
 
 [dependency-groups]
@@ -112,4 +114,4 @@ known_first_party = ["admin_panel"]
 
 [tool.deptry.per_rule_ignores]
 # uvicorn is the server in the Dockerfile CMD; python-multipart and sentry-sdk: see payment PR2 notes
-DEP002 = ["uvicorn", "python-multipart", "sentry-sdk"]
+DEP002 = ["uvicorn", "python-multipart"]
