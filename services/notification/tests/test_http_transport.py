@@ -10,9 +10,10 @@ import json
 from contextlib import asynccontextmanager
 
 import pytest
-import worker  # noqa: E402
 from aiohttp import web
 from aiohttp.test_utils import TestServer
+
+from tezmath_notification.runtime import worker
 
 
 @asynccontextmanager

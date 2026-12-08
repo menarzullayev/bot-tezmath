@@ -9,10 +9,11 @@ os.environ.setdefault("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 os.environ.setdefault("BOT_TOKEN", "123456:fake-token")
 
-import pytest  # noqa: E402
-import worker  # noqa: E402
-from aiohttp import web  # noqa: E402
-from aiohttp.test_utils import TestServer  # noqa: E402
+import pytest
+from aiohttp import web
+from aiohttp.test_utils import TestServer
+
+from tezmath_notification.runtime import worker
 
 
 def test_worker_exposes_queue_and_consumer():

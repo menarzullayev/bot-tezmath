@@ -20,8 +20,12 @@ dev = [
     "httpx==0.28.1",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tezmath_notification"
 
 [tool.ruff]
 line-length = 100
@@ -36,9 +40,6 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "RUF001", "ASYNC109"]
-# shortcut: legacy code, these rules are removed with the PR2 L3 move and typing pass
-"tests/test_http_transport.py" = ["I001", "RUF100"]
-"tests/test_smoke.py" = ["I001", "RUF100"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -46,11 +47,35 @@ strict = true
 files = ["src"]
 explicit_package_bases = true
 mypy_path = "src"
+
+plugins = ["pydantic.mypy"]
+
+# asyncpg ships no py.typed or stubs; the untyped import is accepted, nothing else is hidden
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*"]
 ignore_missing_imports = true
 
-# shortcut: legacy code not yet typed; the PR2 typing pass removes this override
-[[tool.mypy.overrides]]
-module = [
-    "worker",
+[tool.importlinter]
+root_packages = ["tezmath_notification"]
+
+[[tool.importlinter.contracts]]
+name = "Domain does not depend on application, infrastructure or presentation"
+type = "forbidden"
+source_modules = ["tezmath_notification.modules.notifications.domain"]
+forbidden_modules = [
+    "tezmath_notification.modules.notifications.application",
+    "tezmath_notification.modules.notifications.infrastructure",
+    "tezmath_notification.runtime",
 ]
-ignore_errors = true
+
+[[tool.importlinter.contracts]]
+name = "Application does not depend on infrastructure or runtime"
+type = "forbidden"
+source_modules = ["tezmath_notification.modules.notifications.application"]
+forbidden_modules = [
+    "tezmath_notification.modules.notifications.infrastructure",
+    "tezmath_notification.runtime",
+]
+
+[tool.deptry]
+known_first_party = ["tezmath_notification"]

@@ -76,6 +76,8 @@ jobs:
     uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.2.1
     with:
       working-directory: services/notification
+      import-linter: true
+      deptry: true
       coverage-source: src
       diff-cover-min: 0
       required-files: false
