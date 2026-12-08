@@ -100,6 +100,8 @@ known_first_party = ["tezmath_ai_solver"]
 DEP002 = ["sentry-sdk", "python-json-logger", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]
 
 [tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
 timeout = 60
 
 [[tool.mypy.overrides]]

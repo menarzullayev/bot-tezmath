@@ -96,6 +96,8 @@ DEP002 = ["uvicorn"]
 known_first_party = ["tezmath_renderer"]
 
 [tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
 timeout = 60
 
 [[tool.mypy.overrides]]
