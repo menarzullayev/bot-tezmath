@@ -7,10 +7,11 @@ os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret-0123")
 os.environ.setdefault("ADMIN_PASSWORD_HASH", hashlib.sha256(b"s3cret").hexdigest())
 os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/d")
 
-import jwt  # noqa: E402
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from main import app  # noqa: E402
+import jwt
+import pytest
+from fastapi.testclient import TestClient
+
+from admin_panel.runtime.app import app
 
 
 @pytest.fixture
@@ -44,9 +45,11 @@ def test_protected_route_without_token_is_unauthorized(client):
 
 
 def test_verify_token_rejects_garbage_and_accepts_issued_token():
-    from auth import create_token, verify_token
     from fastapi import HTTPException
     from fastapi.security import HTTPAuthorizationCredentials
+
+    from admin_panel.modules.auth.application.service import create_token
+    from admin_panel.presentation.deps import verify_token
 
     good = HTTPAuthorizationCredentials(scheme="Bearer", credentials=create_token("admin"))
     assert verify_token(good) == "admin"

@@ -92,6 +92,8 @@ jobs:
     with:
       working-directory: services/admin-panel
       coverage-source: src
+      import-linter: true
+      deptry: true
       diff-cover-min: 0
       required-files: false
       fluent-check: false

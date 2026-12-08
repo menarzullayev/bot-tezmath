@@ -1,9 +1,9 @@
 import logging
 
-from auth import router as auth_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import analytics, broadcast, payments, users
+
+from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
 
 logging.basicConfig(level=logging.INFO)
 
@@ -17,7 +17,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth_router, prefix="/api/v1/auth", tags=["auth"])
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
 app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"])
 app.include_router(payments.router, prefix="/api/v1/payments", tags=["payments"])
@@ -25,5 +25,5 @@ app.include_router(broadcast.router, prefix="/api/v1/broadcast", tags=["broadcas
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok"}
