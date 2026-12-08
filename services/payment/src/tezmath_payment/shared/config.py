@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     internal_api_key: str
     bot_gateway_url: str = "http://bot-gateway:8000"
     sentry_dsn: str = ""
+    probe_port: int = 9002
 
 
 @lru_cache
