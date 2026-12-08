@@ -1,6 +1,6 @@
 """Characterization tests for the broadcast worker: recipient query, batching and counters.
 
-Complements test_smoke.py and test_http_transport.py; only the import line changes in the L3 move.
+Recipient query is pinned in test_db_characterization.py. Complements test_smoke.py and test_http_transport.py; only the import line changes in the L3 move.
 """
 
 import json
@@ -24,41 +24,16 @@ def _message(payload: dict) -> MagicMock:
     return message
 
 
-def _pool(rows: list[dict]) -> tuple[MagicMock, AsyncMock]:
-    conn = AsyncMock()
-    conn.fetch = AsyncMock(return_value=rows)
-    pool = MagicMock()
-    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=conn)
-    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
-    return pool, conn
-
-
-@pytest.mark.asyncio
-async def test_recipients_exclude_banned_users_in_id_order():
-    pool, conn = _pool([{"telegram_id": 1}])
-    send = AsyncMock(return_value=True)
-    with (
-        patch.object(worker, "get_pool", AsyncMock(return_value=pool)),
-        patch.object(worker, "send_message", send),
-        patch.object(worker, "DELAY_BETWEEN_BATCHES", 0),
-    ):
-        await worker.process_broadcast(_message({"message": "hi", "job_id": "j"}))
-
-    sql = conn.fetch.call_args.args[0]
-    assert "WHERE is_banned = FALSE" in sql
-    assert "ORDER BY id" in sql
-
-
 @pytest.mark.asyncio
 async def test_batches_of_25_with_sent_and_failed_counts(caplog):
     caplog.set_level("INFO")
     rows = [{"telegram_id": i} for i in range(1, 61)]  # 60 users -> batches of 25, 25, 10
-    pool, _ = _pool(rows)
+    ids = [r["telegram_id"] for r in rows]
     # every 10th recipient fails
     send = AsyncMock(side_effect=lambda uid, _text: uid % 10 != 0)
     sleeps = AsyncMock()
     with (
-        patch.object(worker, "get_pool", AsyncMock(return_value=pool)),
+        patch.object(worker, "_load_recipients", AsyncMock(return_value=ids)),
         patch.object(worker, "send_message", send),
         patch.object(worker, "DELAY_BETWEEN_BATCHES", 0),
         patch.object(worker.asyncio, "sleep", sleeps),
@@ -72,10 +47,10 @@ async def test_batches_of_25_with_sent_and_failed_counts(caplog):
 
 @pytest.mark.asyncio
 async def test_empty_audience_sends_nothing():
-    pool, _ = _pool([])
+    ids: list[int] = []
     send = AsyncMock(return_value=True)
     with (
-        patch.object(worker, "get_pool", AsyncMock(return_value=pool)),
+        patch.object(worker, "_load_recipients", AsyncMock(return_value=ids)),
         patch.object(worker, "send_message", send),
     ):
         await worker.process_broadcast(_message({"message": "hi", "job_id": "e"}))
