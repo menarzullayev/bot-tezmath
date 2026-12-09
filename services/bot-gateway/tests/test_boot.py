@@ -25,9 +25,9 @@ def test_setup_logging_emits_json(capsys):
         logging.getLogger("tezmath.test").info("hello json")
         out = capsys.readouterr().out.strip().splitlines()[-1]
         record = json.loads(out)
-        assert record["message"] == "hello json"
-        assert record["levelname"] == "INFO"
-        assert record["name"] == "tezmath.test"
+        assert record["event"] == "hello json"
+        assert record["level"] == "info"
+        assert record["logger"] == "tezmath.test"
     finally:
         for h in list(root.handlers):
             if h not in before:
