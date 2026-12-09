@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     primary_model: str = "anthropic"
     max_tokens: int = 4096
     sentry_dsn: str = ""
-    health_port: int = 8081
+    health_port: int = 9121  # loopback probes; one port per service (0008.22)
     hc_ping_key: str = ""
     hc_slug: str = ""
 

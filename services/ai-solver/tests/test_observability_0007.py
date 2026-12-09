@@ -47,6 +47,7 @@ def capture(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Capture]:
     observability.init_sentry(DSN)
     yield transport
     sentry_sdk.get_client().close()
+    sentry_sdk.init()  # drop the test client so later tests log through no transport
 
 
 def _handler(message_text: str, user_name: str, token: str) -> None:
@@ -105,10 +106,10 @@ async def test_the_heartbeat_pings_fail_when_the_database_is_down_and_runs_witho
     )
     await asyncio.sleep(0.05)
     task.cancel()
-    assert [u.rsplit("/", 1)[-1] for u in sent[1:4]] == [
-        "ai-solver-worker?create=1",
-        "ai-solver-worker/fail?create=1",
-        "ai-solver-worker?create=1",
+    assert sent[1:4] == [
+        health.heartbeat_url("KEY", "ai-solver-worker"),
+        health.heartbeat_url("KEY", "ai-solver-worker", "/fail"),
+        health.heartbeat_url("KEY", "ai-solver-worker"),
     ]
 
     sent.clear()
@@ -147,5 +148,3 @@ async def test_aiohttp_error_keeps_the_request_context() -> None:
         await aiohttp_log_context(request, boom)
     assert structlog.contextvars.get_contextvars()["request_id"] == "r1"
     structlog.contextvars.clear_contextvars()
-
-
