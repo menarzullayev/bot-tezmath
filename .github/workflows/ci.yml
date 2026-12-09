@@ -13,8 +13,9 @@ permissions:
 # smoke-env: dummy values only, so the docker smoke test can start Settings (no real secrets).
 jobs:
   bot-gateway:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.8
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
     with:
+      logging-smoke-required: true
       working-directory: services/bot-gateway
       coverage-source: src
       import-linter: true

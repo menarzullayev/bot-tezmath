@@ -8,6 +8,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 from aiohttp import web
 
 from tezmath_gateway.shared.config import Settings
+from tezmath_gateway.shared.context_aiohttp import aiohttp_log_context
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ def validate_webhook_secret(secret: str) -> None:
 
 
 def build_webhook_app(dp: Dispatcher, bot: Bot, secret_token: str) -> web.Application:
-    app = web.Application()
+    app = web.Application(middlewares=[aiohttp_log_context])
     # SimpleRequestHandler answers 401 unless X-Telegram-Bot-Api-Secret-Token matches.
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret_token).register(
         app, path=WEBHOOK_PATH
@@ -37,7 +38,7 @@ def build_probe_app() -> web.Application:
     async def health(_: web.Request) -> web.Response:
         return web.json_response({"status": "ok"})
 
-    app = web.Application()
+    app = web.Application(middlewares=[aiohttp_log_context])
     app.router.add_get("/health", health)
     return app
 
