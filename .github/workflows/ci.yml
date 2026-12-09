@@ -13,7 +13,7 @@ permissions:
 # smoke-env: dummy values only, so the docker smoke test can start Settings (no real secrets).
 jobs:
   bot-gateway:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/bot-gateway
@@ -32,7 +32,7 @@ jobs:
       env-json: '{"BOT_TOKEN": "fake_token_for_testing", "ANTHROPIC_API_KEY": "fake_key", "WEBHOOK_SECRET": "test_secret", "INTERNAL_API_KEY": "test_internal_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
   ai-solver:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/ai-solver
@@ -54,7 +54,7 @@ jobs:
       env-json: '{"ANTHROPIC_API_KEY": "fake_key", "RABBITMQ_URL": "amqp://guest:guest@localhost:5672/"}'
 
   renderer:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/renderer
@@ -68,7 +68,7 @@ jobs:
       smoke-port: "8001"
 
   payment:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/payment
@@ -88,7 +88,7 @@ jobs:
         INTERNAL_API_KEY=test_internal_key
 
   notification:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/notification
@@ -108,7 +108,7 @@ jobs:
         BOT_TOKEN=123456:fake_token_for_ci
 
   admin-panel:
-    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.9
+    uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1.10
     with:
       logging-smoke-required: true
       working-directory: services/admin-panel
