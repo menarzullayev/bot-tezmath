@@ -29,6 +29,9 @@ dev = [
     "pytest-timeout==2.4.0",
     "pytest-randomly==5.1.0",
     "pytest-xdist==3.8.0",
+    "hypothesis==6.170.34",
+    "pytest-socket==0.8.1",
+    "time-machine==3.6.0",
 ]
 
 [build-system]
@@ -42,6 +45,7 @@ module-name = "tezmath_notification"
 logging = "tezmath_notification.shared.logging_setup:configure_logging"
 
 [tool.pytest.ini_options]
+addopts = "--allow-hosts=127.0.0.1,::1"
 timeout = 60
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

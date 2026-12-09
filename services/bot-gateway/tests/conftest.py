@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import pytest_asyncio
+from hypothesis import HealthCheck
+from hypothesis import settings as hypothesis_settings
 
 from support_db import create_payment_transactions, migrate, reset_schema
 from tezmath_gateway.modules.rate_limit.infrastructure import limiter
@@ -28,3 +30,13 @@ async def db(tmp_path, monkeypatch):
     await asyncio.to_thread(create_payment_transactions, url)
     yield url
     await dispose_engine()
+
+
+hypothesis_settings.register_profile(
+    "ci",
+    max_examples=50,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+hypothesis_settings.load_profile("ci")

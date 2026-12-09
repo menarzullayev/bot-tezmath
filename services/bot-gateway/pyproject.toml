@@ -15,7 +15,7 @@ dependencies = [
     "pydantic-settings==2.16.4",
     "aiohttp==3.14.5",
     "redis==5.3.1",
-    "matplotlib>=3.11.2",
+    "pillow>=13.0.0,<14",
 ]
 
 [dependency-groups]
@@ -31,6 +31,9 @@ dev = [
     "pytest-xdist==3.8.0",
     "pytest-randomly==5.1.0",
     "httpx==0.28.1",
+    "hypothesis==6.170.34",
+    "pytest-socket==0.8.1",
+    "time-machine==3.6.0",
 ]
 
 [build-system]
@@ -44,6 +47,7 @@ module-name = "tezmath_gateway"
 logging = "tezmath_gateway.shared.logging_setup:configure_logging"
 
 [tool.pytest.ini_options]
+addopts = "--allow-hosts=127.0.0.1,::1"
 pythonpath = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -147,3 +151,11 @@ forbidden_modules = [
 module = ["tests.*"]
 disallow_untyped_defs = false
 disallow_untyped_calls = false
+
+[tool.deptry]
+known_first_party = ["tezmath_gateway"]
+
+[tool.deptry.per_rule_ignores]
+# Loaded at runtime, never imported by name: SQLAlchemy loads the driver named in DATABASE_URL (aiosqlite,
+# asyncpg, asyncmy); asyncmy loads cryptography for MySQL auth (0008.90 exceptions).
+DEP002 = ["aiosqlite", "asyncpg", "asyncmy", "cryptography"]
