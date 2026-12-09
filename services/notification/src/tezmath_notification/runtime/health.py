@@ -8,6 +8,7 @@ from aiohttp import web
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from tezmath_notification.shared import observability
+from tezmath_notification.shared.context_aiohttp import aiohttp_log_context
 
 logger = logging.getLogger(__name__)
 HC_BASE = "https://hc-ping.com"
@@ -31,7 +32,7 @@ async def _metrics(_: web.Request) -> web.Response:
 
 
 def build_app() -> web.Application:
-    app = web.Application()
+    app = web.Application(middlewares=[aiohttp_log_context])
     app.router.add_get("/health", _health)
     app.router.add_get("/ready", _ready)
     app.router.add_get("/metrics", _metrics)

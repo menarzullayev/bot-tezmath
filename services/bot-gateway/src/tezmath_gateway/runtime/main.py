@@ -5,14 +5,14 @@ from tezmath_gateway.runtime.app import build_bot, build_dispatcher
 from tezmath_gateway.runtime.webhook import run_webhook
 from tezmath_gateway.runtime.wiring import build_container
 from tezmath_gateway.shared.config import get_settings
-from tezmath_gateway.shared.logs import setup_logging
+from tezmath_gateway.shared.logging_setup import configure_logging
 
 logger = logging.getLogger(__name__)
 
 
 def main() -> None:
     settings = get_settings()
-    setup_logging(settings.log_level)
+    configure_logging(settings.log_level)
     logger.info(f"Starting TezMathRobot [{settings.environment}]")
 
     bot = build_bot(settings.bot_token)

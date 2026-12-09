@@ -38,6 +38,9 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "tezmath_notification"
 
+[tool.tg-standard]
+logging = "tezmath_notification.shared.logging_setup:configure_logging"
+
 [tool.pytest.ini_options]
 timeout = 60
 asyncio_mode = "auto"

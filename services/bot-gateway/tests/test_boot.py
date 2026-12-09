@@ -14,20 +14,20 @@ import pytest
 from tezmath_gateway.modules.solutions.application.solve import publish_solver_task
 from tezmath_gateway.modules.solutions.infrastructure.claude import AnthropicSolver
 from tezmath_gateway.runtime.app import build_dispatcher
-from tezmath_gateway.shared.logs import setup_logging
+from tezmath_gateway.shared.logging_setup import configure_logging
 
 
 def test_setup_logging_emits_json(capsys):
     root = logging.getLogger()
     before = list(root.handlers)
     try:
-        setup_logging("INFO")
+        configure_logging("INFO")
         logging.getLogger("tezmath.test").info("hello json")
         out = capsys.readouterr().out.strip().splitlines()[-1]
         record = json.loads(out)
-        assert record["message"] == "hello json"
-        assert record["levelname"] == "INFO"
-        assert record["name"] == "tezmath.test"
+        assert record["event"] == "hello json"
+        assert record["level"] == "info"
+        assert record["logger"] == "tezmath.test"
     finally:
         for h in list(root.handlers):
             if h not in before:

@@ -8,6 +8,7 @@ from admin_panel.presentation.api import analytics, auth, broadcast, payments, u
 from admin_panel.runtime import probes
 from admin_panel.shared import observability
 from admin_panel.shared.config import ObservabilitySettings
+from admin_panel.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
@@ -22,6 +23,7 @@ observability.configure_logging()
 observability.init_sentry(ObservabilitySettings().sentry_dsn)
 
 app = FastAPI(title="TezMath Admin Panel", version="1.0.0", lifespan=lifespan)
+app.add_middleware(RequestLogContext)
 
 app.add_middleware(
     CORSMiddleware,

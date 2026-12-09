@@ -43,6 +43,9 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "admin_panel"
 
+[tool.tg-standard]
+logging = "admin_panel.shared.logging_setup:configure_logging"
+
 [tool.pytest.ini_options]
 timeout = 60
 pythonpath = ["tests"]

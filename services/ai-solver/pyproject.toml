@@ -99,6 +99,9 @@ known_first_party = ["tezmath_ai_solver"]
 # DATABASE_URL loads these drivers by name (0008.43)
 DEP002 = ["sentry-sdk", "python-json-logger", "asyncpg", "asyncmy", "aiosqlite", "cryptography"]
 
+[tool.tg-standard]
+logging = "tezmath_ai_solver.shared.logging_setup:configure_logging"
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

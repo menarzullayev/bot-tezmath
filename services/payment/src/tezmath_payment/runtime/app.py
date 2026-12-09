@@ -7,6 +7,7 @@ from tezmath_payment.presentation.api import click, orders, payme, webhooks
 from tezmath_payment.runtime import probes
 from tezmath_payment.shared import observability
 from tezmath_payment.shared.config import get_settings
+from tezmath_payment.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
@@ -21,6 +22,7 @@ observability.configure_logging()
 observability.init_sentry(get_settings().sentry_dsn)
 
 app = FastAPI(title="TezMath Payment Service", version="1.0.0", lifespan=lifespan)
+app.add_middleware(RequestLogContext)
 
 app.include_router(orders.router, prefix="/api/v1/orders", tags=["orders"])
 app.include_router(payme.router, prefix="/api/v1/payme", tags=["payme"])

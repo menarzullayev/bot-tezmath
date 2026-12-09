@@ -6,9 +6,10 @@ import time
 from typing import Any
 
 import sentry_sdk
-import structlog
 from prometheus_client import CollectorRegistry, Counter, Gauge
 from sentry_sdk.integrations.logging import LoggingIntegration
+
+from tezmath_notification.shared.logging_setup import configure_logging as configure_logging
 
 READY_MAX_AGE_S = 300.0
 
@@ -23,20 +24,6 @@ DB_UP = Gauge("notification_db_up", "1 when the last database connect succeeded"
 
 _TOKEN = re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{20,}\b")
 _db_ok_at: float | None = None
-
-
-def configure_logging() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    structlog.configure(
-        processors=[
-            structlog.contextvars.merge_contextvars,
-            structlog.processors.add_log_level,
-            structlog.processors.TimeStamper(fmt="iso", utc=True),
-            structlog.processors.JSONRenderer(),
-        ],
-        logger_factory=structlog.stdlib.LoggerFactory(),
-        wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
-    )
 
 
 def scrub(value: str) -> str:

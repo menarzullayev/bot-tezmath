@@ -7,6 +7,7 @@ from tezmath_renderer.presentation.api.render import router
 from tezmath_renderer.runtime import probes
 from tezmath_renderer.shared import observability
 from tezmath_renderer.shared.config import get_settings
+from tezmath_renderer.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
@@ -23,6 +24,7 @@ observability.configure_logging()
 observability.init_sentry(get_settings().sentry_dsn)
 
 app = FastAPI(title="TezMath Renderer", version="1.0.0", lifespan=lifespan)
+app.add_middleware(RequestLogContext)
 app.include_router(router)
 
 
