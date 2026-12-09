@@ -1,79 +1,58 @@
+# Dependabot (decision 0008.107; template standards/dependabot.yml). Minor and patch updates are grouped
+# weekly; majors are separate PRs; security updates are not delayed by the groups.
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "uv"
+    directory: "/services/admin-panel"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      actions:
-        patterns: ["*"]
-  - package-ecosystem: uv
-    directory: /services/admin-panel
+      python-minor-and-patch-services-admin-panel:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/services/ai-solver"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: uv
-    directory: /services/ai-solver
+      python-minor-and-patch-services-ai-solver:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/services/bot-gateway"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: uv
-    directory: /services/bot-gateway
+      python-minor-and-patch-services-bot-gateway:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/services/notification"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: uv
-    directory: /services/notification
+      python-minor-and-patch-services-notification:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/services/payment"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: uv
-    directory: /services/payment
+      python-minor-and-patch-services-payment:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/services/renderer"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: uv
-    directory: /services/renderer
+      python-minor-and-patch-services-renderer:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-  - package-ecosystem: docker
-    directory: /services/admin-panel
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /services/ai-solver
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /services/bot-gateway
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /services/notification
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /services/payment
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /services/renderer
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker-compose
-    directory: /
-    schedule:
-      interval: weekly
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
