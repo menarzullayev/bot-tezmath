@@ -95,6 +95,9 @@ DEP002 = ["uvicorn"]
 [tool.deptry]
 known_first_party = ["tezmath_renderer"]
 
+[tool.tg-standard]
+logging = "tezmath_renderer.shared.logging_setup:configure_logging"
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
