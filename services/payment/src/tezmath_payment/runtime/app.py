@@ -16,14 +16,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
     settings = get_settings()
     runner = await probes.start_probes(settings.probe_port)
-    await db.check_live()  # readiness is known before the first request
     heartbeat = asyncio.create_task(
         probes.heartbeat_loop(
             settings.hc_ping_key or None, settings.hc_slug, check_db=db.check_live
         )
     )
     yield
-    heartbeat.cancel()
+    await probes.stop_heartbeat(heartbeat)
     if runner is not None:
         await runner.cleanup()
 

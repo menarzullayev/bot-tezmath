@@ -1,6 +1,7 @@
 """Loopback HTTP endpoints and Healthchecks heartbeat for the worker (0008.22, 0008.11)."""
 
 import asyncio
+import contextlib
 import logging
 from collections.abc import Awaitable, Callable
 
@@ -92,7 +93,14 @@ async def heartbeat_loop(
     if key:
         await _send_ping(heartbeat_url(key, slug, "/start"))
     while True:
-        await asyncio.sleep(interval)
         db_ok = await check_db()
         if key:
             await _send_ping(heartbeat_url(key, slug, "" if db_ok else "/fail"))
+        await asyncio.sleep(interval)
+
+
+async def stop_heartbeat(task: asyncio.Task[None]) -> None:
+    """Cancel the heartbeat and wait until it has really stopped (a cancelled check must unwind)."""
+    task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await task
