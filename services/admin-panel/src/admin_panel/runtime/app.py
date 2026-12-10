@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
@@ -6,17 +7,26 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
 from admin_panel.runtime import probes
-from admin_panel.shared import observability
+from admin_panel.shared import db, observability
 from admin_panel.shared.config import ObservabilitySettings
 from admin_panel.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Probes live on the same event loop as uvicorn, on loopback only (0008.22).
-    runner = await probes.serve(ObservabilitySettings().probe_port)
+    # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
+    settings = ObservabilitySettings()
+    runner = await probes.start_probes(settings.probe_port)
+    await db.check_live()  # readiness is known before the first request
+    heartbeat = asyncio.create_task(
+        probes.heartbeat_loop(
+            settings.hc_ping_key or None, settings.hc_slug, check_db=db.check_live
+        )
+    )
     yield
-    await runner.cleanup()
+    heartbeat.cancel()
+    if runner is not None:
+        await runner.cleanup()
 
 
 observability.configure_logging()

@@ -20,10 +20,12 @@ HTTP_REQUESTS = Counter(
     ["route", "status"],
     registry=registry,
 )
-UP = Gauge("renderer_up", "1 when the renderer finished startup", registry=registry)
+STORE_UP = Gauge(
+    "renderer_store_up", "1 when the last object store check passed", registry=registry
+)
 
 _TOKEN = re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{20,}\b")
-_db_ok_at: float | None = None
+_store_ok_at: float | None = None
 
 
 def scrub(value: str) -> str:
@@ -45,23 +47,37 @@ def init_sentry(dsn: str) -> None:
         return
     sentry_sdk.init(
         dsn=dsn,
-        integrations=[LoggingIntegration(event_level=logging.ERROR)],
         before_send=_before_send,
+        # Handlers catch and log their errors: this is what sends them (level=None: no breadcrumbs).
+        integrations=[LoggingIntegration(level=None, event_level=logging.ERROR)],
+        # No frame variables, cookies, URL params, request bodies or queues (template guard).
+        data_collection={
+            "user_info": False,
+            "stack_frame_variables": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "queues": False,
+        },
+        max_breadcrumbs=0,
+        auto_enabling_integrations=False,
+        traces_sample_rate=0.0,
     )
 
 
-def mark_ready() -> None:
-    global _db_ok_at
-    _db_ok_at = time.monotonic()
-    UP.set(1)
+def mark_store_ok() -> None:
+    global _store_ok_at
+    _store_ok_at = time.monotonic()
+    STORE_UP.set(1)
 
 
-def mark_not_ready() -> None:
-    global _db_ok_at
-    _db_ok_at = None
-    UP.set(0)
+def mark_store_down() -> None:
+    global _store_ok_at
+    _store_ok_at = None
+    STORE_UP.set(0)
 
 
 def is_ready() -> bool:
     """Reads the recorded state only; never calls the database or Telegram."""
-    return _db_ok_at is not None and time.monotonic() - _db_ok_at < READY_MAX_AGE_S
+    return _store_ok_at is not None and time.monotonic() - _store_ok_at < READY_MAX_AGE_S

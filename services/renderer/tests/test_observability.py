@@ -21,16 +21,16 @@ TOKEN = "123456789:AAEhBOweik6ad9cxl2dYqHcW3Ut6vnsM3Q"
 async def test_probe_health_ready_and_metrics():
     async with TestClient(TestServer(probes.build_app())) as client:
         assert (await client.get("/health")).status == 200
-        observability.mark_not_ready()
+        observability.mark_store_down()
         assert (await client.get("/ready")).status == 503
-        observability.mark_ready()
+        observability.mark_store_ok()
         try:
             assert (await client.get("/ready")).status == 200
         finally:
-            observability.mark_not_ready()
+            observability.mark_store_down()
         metrics = await client.get("/metrics")
         assert metrics.status == 200
-        assert "renderer_up" in await metrics.text()
+        assert "renderer_store_up" in await metrics.text()
 
 
 def test_api_does_not_serve_probes_on_public_port():
@@ -44,7 +44,7 @@ def test_request_counter_uses_route_template():
     assert 'route="/health"' in generate_latest(observability.registry).decode()
 
 
-def test_lifespan_starts_loopback_probes_and_marks_ready():
+def test_lifespan_starts_loopback_probes_and_stops_them():
     with ApiClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
 

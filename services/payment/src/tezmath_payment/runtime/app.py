@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
@@ -5,17 +6,26 @@ from fastapi import FastAPI, Request, Response
 
 from tezmath_payment.presentation.api import click, orders, payme, webhooks
 from tezmath_payment.runtime import probes
-from tezmath_payment.shared import observability
+from tezmath_payment.shared import db, observability
 from tezmath_payment.shared.config import get_settings
 from tezmath_payment.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Probes live on the same event loop as uvicorn, on loopback only (0008.22).
-    runner = await probes.serve(get_settings().probe_port)
+    # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
+    settings = get_settings()
+    runner = await probes.start_probes(settings.probe_port)
+    await db.check_live()  # readiness is known before the first request
+    heartbeat = asyncio.create_task(
+        probes.heartbeat_loop(
+            settings.hc_ping_key or None, settings.hc_slug, check_db=db.check_live
+        )
+    )
     yield
-    await runner.cleanup()
+    heartbeat.cancel()
+    if runner is not None:
+        await runner.cleanup()
 
 
 observability.configure_logging()
