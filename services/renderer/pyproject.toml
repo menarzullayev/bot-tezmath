@@ -8,6 +8,7 @@ dependencies = [
     "uvicorn[standard]>=0.56.0,<0.57",
     "matplotlib>=3.11.2,<4",
     "boto3>=1.44.13,<2",
+    "botocore==1.44.19",
     "pydantic-settings>=2.16.4,<3",
     "sentry-sdk>=3.0.2,<4",
     "structlog>=26.1.0,<27",
