@@ -162,3 +162,27 @@ known_first_party = ["tezmath_gateway"]
 # Loaded at runtime, never imported by name: SQLAlchemy loads the driver named in DATABASE_URL (aiosqlite,
 # asyncpg, asyncmy); asyncmy loads cryptography for MySQL auth (0008.90 exceptions).
 DEP002 = ["aiosqlite", "asyncpg", "asyncmy", "cryptography"]
+
+
+[[tool.importlinter.contracts]]
+name = "Feature modules do not import each other"
+type = "independence"
+# exception: the broadcaster reads recipient ids through the users port (a domain interface,
+# not the users store); moving the port out of the module is a later refactor
+ignore_imports = [
+    "tezmath_gateway.modules.notifications.infrastructure.telegram_broadcast -> tezmath_gateway.modules.users.domain.ports",
+]
+modules = [
+    "tezmath_gateway.modules.admin",
+    "tezmath_gateway.modules.chat",
+    "tezmath_gateway.modules.notifications",
+    "tezmath_gateway.modules.premium",
+    "tezmath_gateway.modules.rate_limit",
+    "tezmath_gateway.modules.rendering",
+    "tezmath_gateway.modules.solutions",
+    "tezmath_gateway.modules.users",
+]
+
+[tool.coverage.report]
+# measured on main 2026-12-10; a real total below this fails CI
+fail_under = 80

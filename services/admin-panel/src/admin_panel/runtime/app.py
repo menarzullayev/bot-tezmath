@@ -58,9 +58,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
+observability.route_uvicorn_logs_through_root()
 
 app = FastAPI(title="TezMath Admin Panel", version="1.0.0", lifespan=lifespan)
-app.add_middleware(RequestLogContext)
 
 app.add_middleware(
     CORSMiddleware,
@@ -93,3 +93,8 @@ async def count_requests(
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Outermost on purpose: the context must be bound in the task the server logs errors from;
+# a BaseHTTPMiddleware below runs the route in another task.
+app.add_middleware(RequestLogContext)

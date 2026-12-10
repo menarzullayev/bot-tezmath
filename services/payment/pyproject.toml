@@ -126,3 +126,17 @@ DEP002 = ["uvicorn", "python-multipart", "asyncpg", "asyncmy", "aiosqlite", "cry
 module = ["tests.*"]
 disallow_untyped_defs = false
 disallow_untyped_calls = false
+
+
+[[tool.importlinter.contracts]]
+name = "Feature modules do not import each other"
+type = "independence"
+modules = [
+    "tezmath_payment.modules.click",
+    "tezmath_payment.modules.orders",
+    "tezmath_payment.modules.payme",
+]
+
+[tool.coverage.report]
+# measured on main 2026-12-10; a real total below this fails CI
+fail_under = 80

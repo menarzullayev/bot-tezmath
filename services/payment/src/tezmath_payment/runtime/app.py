@@ -28,6 +28,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
+observability.route_uvicorn_logs_through_root()
 _settings = get_settings()
 observability.init_sentry(
     _settings.sentry_dsn,
@@ -41,7 +42,6 @@ observability.init_sentry(
 )
 
 app = FastAPI(title="TezMath Payment Service", version="1.0.0", lifespan=lifespan)
-app.add_middleware(RequestLogContext)
 
 app.include_router(orders.router, prefix="/api/v1/orders", tags=["orders"])
 app.include_router(payme.router, prefix="/api/v1/payme", tags=["payme"])
@@ -65,3 +65,8 @@ async def count_requests(
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Outermost on purpose: the context must be bound in the task the server logs errors from;
+# a BaseHTTPMiddleware below runs the route in another task.
+app.add_middleware(RequestLogContext)
