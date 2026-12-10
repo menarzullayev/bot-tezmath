@@ -74,9 +74,8 @@ async def _send_ping(url: str) -> None:
         async with aiohttp.ClientSession(timeout=timeout) as session, session.get(url) as resp:
             if resp.status >= 400:
                 logger.warning("heartbeat ping returned %s", resp.status)
-    except aiohttp.ClientError, TimeoutError:
-        # The URL holds the ping key: log the error type only.
-        logger.warning("heartbeat ping failed")
+    except Exception as error:  # any failure: the loop goes on; the URL holds the key, so type only
+        logger.warning("heartbeat ping failed: %s", type(error).__name__)
 
 
 async def heartbeat_loop(

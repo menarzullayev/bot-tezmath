@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     webhook_port: int = 8080
     probe_port: int = 9120  # loopback probes; one port per service (0008.22)
     hc_ping_key: str = ""
-    hc_slug: str = ""
+    hc_slug: str = "bot-tezmath-bot-gateway"  # one check per process (0008.11b)
 
     # AI (majburiy)
     anthropic_api_key: str
