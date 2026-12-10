@@ -58,7 +58,6 @@ async def _db_ok() -> bool:
     return True
 
 
-
 def _ping_app(handler: Any) -> web.Application:
     app = web.Application()
     app.router.add_get("/{key}/{slug}", handler)
@@ -154,6 +153,11 @@ async def test_main_wires_probes_heartbeat_and_queue(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(worker.aio_pika, "connect_robust", fake_connect)
     monkeypatch.setattr(worker.health, "heartbeat_loop", fake_heartbeat)
+
+    async def fake_check() -> bool:
+        return True
+
+    monkeypatch.setattr(worker.db, "check_live", fake_check)
     monkeypatch.setattr(worker.settings, "health_port", 0)
     monkeypatch.setattr(worker.settings, "hc_ping_key", "KEY")
     monkeypatch.setattr(worker.settings, "hc_slug", "slug")

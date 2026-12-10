@@ -92,7 +92,7 @@ async def heartbeat_loop(
     if key:
         await _send_ping(heartbeat_url(key, slug, "/start"))
     while True:
+        await asyncio.sleep(interval)
         db_ok = await check_db()
         if key:
             await _send_ping(heartbeat_url(key, slug, "" if db_ok else "/fail"))
-        await asyncio.sleep(interval)

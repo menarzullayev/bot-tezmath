@@ -48,6 +48,7 @@ async def process_broadcast(message: AbstractIncomingMessage) -> None:
 
 async def main() -> None:
     runner = await health.start_probes(settings.health_port)
+    await db.check_live()  # readiness is known before the first heartbeat
     heartbeat = asyncio.create_task(
         health.heartbeat_loop(
             settings.hc_ping_key or None, settings.hc_slug, check_db=db.check_live
