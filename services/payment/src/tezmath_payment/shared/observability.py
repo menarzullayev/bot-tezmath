@@ -3,11 +3,13 @@
 import logging
 import re
 import time
+from collections.abc import Iterable
 from typing import Any
 
 import sentry_sdk
 from prometheus_client import CollectorRegistry, Counter, Gauge
 from sentry_sdk.integrations.logging import LoggingIntegration
+from sentry_sdk.types import Event, Hint
 
 from tezmath_payment.shared.logging_setup import configure_logging as configure_logging
 
@@ -22,30 +24,50 @@ HTTP_REQUESTS = Counter(
 )
 DB_UP = Gauge("payment_db_up", "1 when the last database connect succeeded", registry=registry)
 
-_TOKEN = re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{20,}\b")
+# Bot API tokens (as the template matches them) and user:password@ in any URL, e.g. database URLs.
+_TOKEN = re.compile(r"\d{6,}:[A-Za-z0-9_-]{30,}")
+_URL_PASSWORD = re.compile(r"(://[^:/@\s]+:)[^@\s/]+(@)")
+_secrets: list[str] = []  # the service's own secret values, set by init_sentry
 _db_ok_at: float | None = None
 
 
-def scrub(value: str) -> str:
-    return _TOKEN.sub("[redacted-token]", value)
+def _redact(value: Any) -> Any:
+    if isinstance(value, str):
+        value = _TOKEN.sub("[token]", value)
+        value = _URL_PASSWORD.sub(r"\1[redacted]\2", value)
+        for secret in _secrets:
+            value = value.replace(secret, "[redacted]")
+        return value
+    if isinstance(value, dict):
+        return {key: _redact(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact(item) for item in value]
+    return value
 
 
-def _before_send(event: Any, _hint: Any) -> Any:
-    # Log arguments can carry user ids and tokens: keep the message template only.
-    if "logentry" in event:
-        event["logentry"]["params"] = []
-        event["logentry"]["message"] = scrub(str(event["logentry"].get("message", "")))
-    if "message" in event:
-        event["message"] = scrub(str(event["message"]))
-    return event
+def scrub(event: Event, hint: Hint) -> Event:
+    # Log arguments carry user and chat ids: keep only the message template. A structlog record
+    # holds its whole event dict as the message, so keep only the event name there.
+    entry = event.get("logentry")
+    if entry:
+        record = (hint or {}).get("log_record")
+        if record is not None and isinstance(record.msg, dict):
+            message = str(record.msg.get("event", ""))
+        else:
+            message = str(entry.get("message", ""))
+        event["logentry"] = {"message": message}
+    event.pop("extra", None)
+    cleaned: Event = _redact(event)
+    return cleaned
 
 
-def init_sentry(dsn: str) -> None:
+def init_sentry(dsn: str, secrets: Iterable[str] = ()) -> None:
+    _secrets[:] = sorted({s for s in secrets if len(s) >= 8}, key=len, reverse=True)
     if not dsn:
         return
     sentry_sdk.init(
         dsn=dsn,
-        before_send=_before_send,
+        before_send=scrub,
         # Handlers catch and log their errors: this is what sends them (level=None: no breadcrumbs).
         integrations=[LoggingIntegration(level=None, event_level=logging.ERROR)],
         # No frame variables, cookies, URL params, request bodies or queues (template guard).

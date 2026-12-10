@@ -8,12 +8,28 @@ from fastapi.middleware.cors import CORSMiddleware
 from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
 from admin_panel.runtime import probes
 from admin_panel.shared import db, observability
-from admin_panel.shared.config import ObservabilitySettings
+from admin_panel.shared.config import (
+    ObservabilitySettings,
+    get_auth_settings,
+    get_broadcast_settings,
+    get_db_settings,
+)
 from admin_panel.shared.context_asgi import RequestLogContext
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Sentry is set up here, not at import: the secrets are read when the service starts, so a
+    # setting read at import cannot be cached before the environment is final.
+    observability.init_sentry(
+        ObservabilitySettings().sentry_dsn,
+        secrets=(
+            get_db_settings().database_url,
+            get_broadcast_settings().rabbitmq_url,
+            get_auth_settings().jwt_secret,
+            get_auth_settings().admin_secret,
+        ),
+    )
     # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
     settings = ObservabilitySettings()
     runner = await probes.start_probes(settings.probe_port)
@@ -29,7 +45,6 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
-observability.init_sentry(ObservabilitySettings().sentry_dsn)
 
 app = FastAPI(title="TezMath Admin Panel", version="1.0.0", lifespan=lifespan)
 app.add_middleware(RequestLogContext)

@@ -28,7 +28,17 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
-observability.init_sentry(get_settings().sentry_dsn)
+_settings = get_settings()
+observability.init_sentry(
+    _settings.sentry_dsn,
+    secrets=(
+        _settings.database_url,
+        _settings.redis_url,
+        _settings.payme_secret_key,
+        _settings.click_secret_key,
+        _settings.internal_api_key,
+    ),
+)
 
 app = FastAPI(title="TezMath Payment Service", version="1.0.0", lifespan=lifespan)
 app.add_middleware(RequestLogContext)

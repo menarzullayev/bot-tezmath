@@ -39,7 +39,16 @@ async def _run(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
 def main() -> None:
     settings = get_settings()
     configure_logging(settings.log_level)
-    observability.init_sentry(settings.sentry_dsn)
+    observability.init_sentry(
+        settings.sentry_dsn,
+        secrets=(
+            settings.bot_token,
+            settings.anthropic_api_key,
+            settings.webhook_secret,
+            settings.database_url,
+            settings.internal_api_key,
+        ),
+    )
     logger.info(f"Starting TezMathRobot [{settings.environment}]")
 
     bot = build_bot(settings.bot_token)

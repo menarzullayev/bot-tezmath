@@ -50,15 +50,15 @@ def test_lifespan_starts_loopback_probes_and_stops_them():
 
 
 def test_scrub_redacts_bot_token():
-    assert observability.scrub(f"token={TOKEN}") == "token=[redacted-token]"
+    assert observability._redact(f"token={TOKEN}") == "token=[token]"
 
 
 def test_before_send_drops_log_params_and_redacts():
     event = {"logentry": {"message": f"user %s {TOKEN}", "params": [42]}}
-    out = observability._before_send(event, {})
-    assert out["logentry"]["params"] == []
+    out = observability.scrub(event, {})
+    assert "params" not in out["logentry"]
     assert TOKEN not in out["logentry"]["message"]
-    assert observability._before_send({"message": TOKEN}, {})["message"] == "[redacted-token]"
+    assert observability.scrub({"message": TOKEN}, {})["message"] == "[token]"
 
 
 def test_init_sentry_without_dsn_does_not_init(monkeypatch: pytest.MonkeyPatch):
@@ -73,5 +73,5 @@ def test_init_sentry_with_dsn_wires_scrub_and_error_level(monkeypatch: pytest.Mo
     monkeypatch.setattr(observability.sentry_sdk, "init", lambda **kw: calls.append(kw))
     observability.init_sentry("https://key@example.invalid/1")
     assert calls[0]["dsn"] == "https://key@example.invalid/1"
-    assert calls[0]["before_send"] is observability._before_send
+    assert calls[0]["before_send"] is observability.scrub
     assert isinstance(calls[0]["integrations"][0], LoggingIntegration)

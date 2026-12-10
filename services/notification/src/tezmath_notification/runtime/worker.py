@@ -24,7 +24,10 @@ observability.configure_logging()
 logger = logging.getLogger(__name__)
 
 settings = get_settings()
-observability.init_sentry(settings.sentry_dsn)
+observability.init_sentry(
+    settings.sentry_dsn,
+    secrets=(settings.bot_token, settings.database_url, settings.rabbitmq_url),
+)
 TELEGRAM_API = f"https://api.telegram.org/bot{settings.bot_token}"
 
 

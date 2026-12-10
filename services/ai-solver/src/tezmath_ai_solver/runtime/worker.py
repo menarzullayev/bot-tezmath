@@ -26,7 +26,18 @@ SOLVER_QUEUE = "solver.tasks"
 
 
 settings = get_settings()
-observability.init_sentry(settings.sentry_dsn)
+observability.init_sentry(
+    settings.sentry_dsn,
+    secrets=(
+        settings.anthropic_api_key,
+        settings.openai_api_key,
+        settings.gemini_api_key,
+        settings.database_url,
+        settings.rabbitmq_url,
+        settings.redis_url,
+        settings.s3_secret_key,
+    ),
+)
 # GPT-4o and Gemini providers never existed in this repo; their optional branch was dead code
 solver = FallbackSolver([ClaudeSolver()])
 
