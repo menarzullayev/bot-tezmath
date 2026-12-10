@@ -32,7 +32,6 @@ observability.configure_logging()
 observability.init_sentry(get_settings().sentry_dsn, secrets=(get_settings().s3_secret_key,))
 
 app = FastAPI(title="TezMath Renderer", version="1.0.0", lifespan=lifespan)
-app.add_middleware(RequestLogContext)
 app.include_router(router)
 
 
@@ -47,3 +46,8 @@ async def count_requests(
         route=template, status=f"{response.status_code // 100}xx"
     ).inc()
     return response
+
+
+# Outermost on purpose: the context must be bound in the task the server logs errors from;
+# a BaseHTTPMiddleware below runs the route in another task.
+app.add_middleware(RequestLogContext)

@@ -57,7 +57,7 @@ class RequestLogContext:
         structlog.contextvars.bind_contextvars(
             request_id=rid, method=scope.get("method"), path=scope.get("path")
         )
-        try:
-            await self.app(scope, receive, send_with_id)
-        finally:
-            structlog.contextvars.clear_contextvars()
+        await self.app(scope, receive, send_with_id)
+        # Not cleared on error: the server logs an exception after this frame has unwound, and that
+        # line must still carry request_id. The next request clears the context before it starts.
+        structlog.contextvars.clear_contextvars()
