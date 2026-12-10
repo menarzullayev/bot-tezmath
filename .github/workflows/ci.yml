@@ -23,7 +23,7 @@ jobs:
       db-matrix: true
       diff-cover-min: 80
       required-files: true
-      fluent-check: false
+      fluent-check: true
       # shortcut: health binds 127.0.0.1 only (0008.22), no reachable port for the docker smoke; upgrade if 0.0.0.0 is decided
       docker-build: false
       smoke-env: |
