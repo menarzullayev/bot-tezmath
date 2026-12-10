@@ -29,3 +29,12 @@ The probes listen on `127.0.0.1` only. Public API ports (renderer 8001, payment 
 ## Minimum SHA and not deployed
 
 - Not deployed by this change. Minimum SHA for the first deploy: the merge commit of the observability PR.
+
+## Sentry marker
+
+- The scrubber now writes `[token]` where it removes a Bot API token (was `[redacted-token]`), and `[redacted]` for `user:password@` in URLs and for the service's own secrets. A Sentry search or alert that matches the old marker must use the new one.
+
+## Open (not in this rollout)
+
+- `services/ai-solver/src/tezmath_ai_solver/runtime/worker.py:121` sends the Uzbek text "❌ Yechimda xatolik yuz berdi." to every user, Russian users included. Leave as it is; a change needs the message to carry the language, which is a change between services.
+- The gateway's `ui_lang` keeps the old behaviour: texts that had only an uz and an else branch give Russian for any language other than uz (see `presentation/i18n.py`). A fix is a separate change.
