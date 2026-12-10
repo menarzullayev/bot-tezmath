@@ -38,9 +38,11 @@ def _secret_values() -> tuple[str, ...]:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Sentry is set up here, not at import: the secrets are read when the service starts, so a
-    # setting read at import cannot be cached before the environment is final.
-    observability.init_sentry(ObservabilitySettings().sentry_dsn, secrets=_secret_values())
+    # Sentry is set up here, not at import. Without a DSN nothing is sent, so the other settings
+    # are not read at all: monitoring must never stop the service from starting.
+    dsn = ObservabilitySettings().sentry_dsn
+    if dsn:
+        observability.init_sentry(dsn, secrets=_secret_values())
     # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
     settings = ObservabilitySettings()
     runner = await probes.start_probes(settings.probe_port)

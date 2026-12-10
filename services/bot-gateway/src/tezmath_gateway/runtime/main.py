@@ -31,9 +31,12 @@ async def _run(bot: Bot, dp: Dispatcher, settings: Settings) -> None:
             logger.info("Polling mode aktiv")
             await dp.start_polling(bot, drop_pending_updates=True)
     finally:
+        # shutdown: the heartbeat stops first, then the probes, then the Telegram session closes,
+        # also when polling or the webhook raised
         await probes.stop_heartbeat(heartbeat)
         if runner is not None:
             await runner.cleanup()
+        await bot.session.close()
 
 
 def main() -> None:
