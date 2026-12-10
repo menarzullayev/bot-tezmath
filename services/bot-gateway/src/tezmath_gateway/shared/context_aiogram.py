@@ -35,8 +35,9 @@ class UpdateLogContext(BaseMiddleware):
             user_id=getattr(user, "id", None),
             chat_id=getattr(chat, "id", None),
         )
-        # Kept on error: aiogram logs the exception after this frame; the next update clears it.
         result = await handler(event, data)
+        # On an error the context stays: the framework logs the exception after this frame, and the
+        # next update or request starts clean.
         structlog.contextvars.clear_contextvars()
         return result
 

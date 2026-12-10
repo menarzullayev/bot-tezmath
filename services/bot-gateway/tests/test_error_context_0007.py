@@ -13,7 +13,6 @@ import os
 from collections.abc import Iterator
 from typing import Any
 
-os.environ.setdefault("BOT_TOKEN", "123456:TEST-TOKEN-FOR-CONTEXT")
 os.environ.setdefault("ANTHROPIC_API_KEY", "fake")
 
 import pytest
@@ -25,6 +24,8 @@ from tezmath_gateway.presentation.routers import callbacks, commands, messages, 
 from tezmath_gateway.runtime.app import build_dispatcher
 from tezmath_gateway.runtime.wiring import build_container
 from tezmath_gateway.shared.logging_setup import configure_logging
+
+TOKEN = "123456:TEST-TOKEN-FOR-CONTEXT"
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +50,7 @@ async def test_error_in_a_handler_is_logged_with_update_user_chat_and_handler(
     out = io.StringIO()
     configure_logging(stream=out)
 
-    bot = Bot(token=os.environ["BOT_TOKEN"])
+    bot = Bot(token=TOKEN)  # passed directly: CI sets BOT_TOKEN to a value aiogram refuses
     dp = build_dispatcher(build_container(bot))
 
     failing = Router(name="failing-for-the-context-test")
