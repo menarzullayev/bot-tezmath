@@ -54,3 +54,9 @@ uv run pytest -q
 - Production webhook mode: aiogram's aiohttp receiver on `WEBHOOK_PORT` (default 8080) serves only `/webhook`, checking the `X-Telegram-Bot-Api-Secret-Token` header; `/health` is on `127.0.0.1:PROBE_PORT` (default 9120). A placeholder `WEBHOOK_SECRET` (unset or `dev_secret`) refuses to start.
 - Photo messages and PDF documents share one handler; a PDF raises (legacy route).
 - `get_or_create_user` returns the row from before its update (pinned by tests).
+
+## Texts
+
+- User texts live in `src/tezmath_gateway/presentation/locales/<lang>/messages.ftl` for uz, ru and en (Fluent; the en texts are drafts for the owner review, users get uz for en). Numbers are passed as strings and formatted where they were before.
+- AI prompts (`src/tezmath_gateway/modules/solutions/domain/prompts.py`) are not user texts and stay in code.
+- Texts that used to have only an uz and an `else` (Russian) branch still give Russian for any language other than uz (`ui_lang` in `presentation/i18n.py`); the golden record keeps this behaviour.

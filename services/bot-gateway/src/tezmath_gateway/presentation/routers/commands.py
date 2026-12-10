@@ -10,7 +10,7 @@ from aiogram.types import Message
 from tezmath_gateway.modules.premium.domain.ports import PREMIUM_PRICE_UZS
 from tezmath_gateway.presentation.auth import authorize_user
 from tezmath_gateway.presentation.container import Container
-from tezmath_gateway.presentation.i18n import t
+from tezmath_gateway.presentation.i18n import t, ui_lang
 from tezmath_gateway.presentation.keyboards import (
     language_keyboard,
     main_menu_keyboard,
@@ -50,89 +50,54 @@ async def send_profile(target: Message, user: dict[str, Any], container: Contain
     stats = await container.solutions.user_stats(user["id"])
     _, remaining = await container.limiter.is_allowed(user["telegram_id"], is_premium)
 
-    if lang == "uz":
-        text = (
-            f"👤 *Profilingiz*\n\n"
-            f"🆔 ID: `{user['telegram_id']}`\n"
-            f"👤 Ism: {user.get('full_name', '—')}\n"
-            f"💎 Tur: {'Premium ✨' if is_premium else 'Bepul'}\n\n"
-            f"📊 *Statistika:*\n"
-            f"✅ Jami yechimlar: {stats['total_solutions']}\n"
-            f"⭐ O'rtacha reyting: {stats['avg_rating']:.1f}\n"
-            f"📅 Bugun qolgan: {remaining}/{settings.free_daily_limit}\n\n"
-            f"📅 Ro'yxatdan o'tgan: {stats['joined_at']}"
-        )
-    else:
-        text = (
-            f"👤 *Ваш профиль*\n\n"
-            f"🆔 ID: `{user['telegram_id']}`\n"
-            f"👤 Имя: {user.get('full_name', '—')}\n"
-            f"💎 Тип: {'Premium ✨' if is_premium else 'Бесплатный'}\n\n"
-            f"📊 *Статистика:*\n"
-            f"✅ Всего решений: {stats['total_solutions']}\n"
-            f"⭐ Средний рейтинг: {stats['avg_rating']:.1f}\n"
-            f"📅 Осталось сегодня: {remaining}/{settings.free_daily_limit}\n\n"
-            f"📅 Дата регистрации: {stats['joined_at']}"
-        )
+    ui = ui_lang(lang)
+    text = t(
+        ui,
+        "profile_text",
+        telegram_id=user["telegram_id"],
+        name=user.get("full_name", "—"),
+        tier=t(ui, "tier_premium") if is_premium else t(ui, "tier_free"),
+        total=stats["total_solutions"],
+        avg=f"{stats['avg_rating']:.1f}",
+        remaining=remaining,
+        limit=settings.free_daily_limit,
+        joined=stats["joined_at"],
+    )
     await target.reply(text, parse_mode="Markdown")
 
 
 async def send_premium(target: Message, user: dict[str, Any]) -> None:
     lang = user.get("language", "uz")
     is_premium = user.get("is_premium", False)
+    ui = ui_lang(lang)
 
     if is_premium:
         sub_end = user.get("subscription_end", "—")
-        if lang == "uz":
-            text = f"✨ Siz allaqachon *Premium* foydalanuvchisiz!\n\n📅 Muddati: {sub_end}"
-        else:
-            text = f"✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: {sub_end}"
-        await target.reply(text, parse_mode="Markdown")
+        await target.reply(t(ui, "premium_active", sub_end=sub_end), parse_mode="Markdown")
         return
 
-    if lang == "uz":
-        text = (
-            f"💎 *TezMath Premium*\n\n"
-            f"✅ Cheksiz masalalar yechish\n"
-            f"✅ Tezkor javob (1 soniya)\n"
-            f"✅ Rasm orqali masala yuborish\n"
-            f"✅ Yechim tarixi (1 yillik)\n"
-            f"✅ LaTeX render qilingan yechimlar\n\n"
-            f"💰 Narx: *{PREMIUM_PRICE_UZS:,} UZS/oy*\n\n"
-            f"To'lov usulini tanlang:"
-        )
-    else:
-        text = (
-            f"💎 *TezMath Premium*\n\n"
-            f"✅ Неограниченное решение задач\n"
-            f"✅ Быстрый ответ (1 секунда)\n"
-            f"✅ Отправка фото задач\n"
-            f"✅ История решений (1 год)\n"
-            f"✅ Решения с LaTeX рендерингом\n\n"
-            f"💰 Цена: *{PREMIUM_PRICE_UZS:,} UZS/мес*\n\n"
-            f"Выберите способ оплаты:"
-        )
+    text = t(ui, "premium_offer", price=f"{PREMIUM_PRICE_UZS:,}")
     await target.reply(text, parse_mode="Markdown", reply_markup=premium_keyboard(lang))
 
 
 async def send_history(target: Message, user: dict[str, Any], container: Container) -> None:
     lang = user.get("language", "uz")
     solutions = await container.solutions.history(user["id"], HISTORY_PAGE_SIZE)
+    ui = ui_lang(lang)
 
     if not solutions:
-        msg = "📜 Sizda hali yechimlar yo'q." if lang == "uz" else "📜 У вас ещё нет решений."
-        await target.reply(msg)
+        await target.reply(t(ui, "history_empty"))
         return
 
-    header = "📜 *So'nggi yechimlar:*\n\n" if lang == "uz" else "📜 *Последние решения:*\n\n"
-    await target.reply(header, parse_mode="Markdown")
+    # the blank line after the header is layout, not text
+    await target.reply(t(ui, "history_header") + "\n\n", parse_mode="Markdown")
 
     for sol in solutions:
         preview = (
             sol["input_text"][:80] + "..." if len(sol["input_text"]) > 80 else sol["input_text"]
         )
         created = sol["created_at"].strftime("%d.%m.%Y %H:%M")
-        caption = f"🔢 `{preview}`\n📅 {created}"
+        caption = t(ui, "history_item", preview=preview, created=created)
         await target.reply(caption, reply_markup=rating_keyboard(sol["id"]), parse_mode="Markdown")
 
 
@@ -188,8 +153,9 @@ async def settings_handler(message: Message, container: Container) -> None:
     if user is None:
         return
     lang = user.get("language", "uz")
-    msg = "⚙️ *Sozlamalar*\n\nTilni tanlang:" if lang == "uz" else "⚙️ *Настройки*\n\nВыберите язык:"
-    await message.reply(msg, parse_mode="Markdown", reply_markup=language_keyboard())
+    await message.reply(
+        t(ui_lang(lang), "settings_prompt"), parse_mode="Markdown", reply_markup=language_keyboard()
+    )
 
 
 @router.message(Command("admin"))
@@ -199,18 +165,19 @@ async def admin_handler(message: Message, container: Container) -> None:
         return
 
     if not _is_admin(user["telegram_id"]):
-        await message.reply("⛔ Access denied.")
+        await message.reply(t("uz", "admin_denied"))
         return
 
     stats = await container.admin_stats.stats()
-    text = (
-        f"🛠 *Admin Panel*\n\n"
-        f"👥 Jami foydalanuvchilar: {stats['total_users']}\n"
-        f"💎 Premium: {stats['premium_users']}\n"
-        f"📊 Bugungi yechimlar: {stats['today_solutions']}\n"
-        f"📊 Jami yechimlar: {stats['total_solutions']}\n"
-        f"💰 Oylik daromad: {stats['monthly_revenue']:,} UZS\n\n"
-        f"📈 Yangi foydalanuvchilar (7 kun): {stats['new_users_7d']}"
+    text = t(
+        "uz",
+        "admin_panel",
+        total_users=stats["total_users"],
+        premium_users=stats["premium_users"],
+        today_solutions=stats["today_solutions"],
+        total_solutions=stats["total_solutions"],
+        revenue=f"{stats['monthly_revenue']:,}",
+        new_users=stats["new_users_7d"],
     )
     await message.reply(text, parse_mode="Markdown")
 
@@ -226,11 +193,11 @@ async def broadcast_handler(message: Message, command: CommandObject, container:
         return
 
     if not command.args:
-        await message.reply("Usage: /broadcast <message>")
+        await message.reply(t("uz", "usage_broadcast"))
         return
 
     job_id = await container.broadcaster.publish(command.args)
-    await message.reply(f"✅ Broadcast queued: job_id={job_id}")
+    await message.reply(t("uz", "broadcast_queued", job_id=job_id))
 
 
 @router.message(Command("ban"))
@@ -244,15 +211,15 @@ async def ban_handler(message: Message, command: CommandObject, container: Conta
         return
 
     if not command.args:
-        await message.reply("Usage: /ban <telegram_id>")
+        await message.reply(t("uz", "usage_ban"))
         return
 
     try:
         target_id = int(command.args.split()[0])
     except ValueError:
-        await message.reply("❌ Invalid telegram_id")
+        await message.reply(t("uz", "ban_invalid"))
         return
 
     await container.users.ban(target_id)
-    await message.reply(f"✅ User {target_id} banned.")
+    await message.reply(t("uz", "ban_done", target_id=target_id))
     logger.warning(f"Admin {user['telegram_id']} banned user {target_id}")

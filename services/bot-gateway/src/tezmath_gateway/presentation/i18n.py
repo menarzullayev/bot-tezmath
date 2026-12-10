@@ -25,8 +25,8 @@ FALLBACK_LANG = "uz"
 @cache
 def _bundle(lang: str) -> FluentBundle:
     bundle = FluentBundle([lang], use_isolating=False)
-    source = (Path(__file__).parent / "locales" / f"{lang}.ftl").read_text(encoding="utf-8")
-    bundle.add_resource(parse(source))
+    for path in sorted((Path(__file__).parent / "locales" / lang).glob("*.ftl")):
+        bundle.add_resource(parse(path.read_text(encoding="utf-8")))
     return bundle
 
 
@@ -52,3 +52,9 @@ def t(lang: str, key: str, **kwargs: object) -> str:
         if text is not None:
             return text
     return key
+
+
+def ui_lang(lang: str) -> str:
+    """For texts that used to have only an `uz` and an `else` (Russian) branch: any language other
+    than uz still gets the Russian text, as before (the golden record keeps this; see the PR)."""
+    return "uz" if lang == "uz" else "ru"
