@@ -9,6 +9,7 @@ writes is the one checked: if the bot loses its middleware, this test fails.
 import io
 import json
 import os
+from collections.abc import Iterator
 from typing import Any
 
 os.environ.setdefault("BOT_TOKEN", "123456:TEST-TOKEN-FOR-CONTEXT")
@@ -26,10 +27,14 @@ from tezmath_gateway.shared.logging_setup import configure_logging
 
 
 @pytest.fixture(autouse=True)
-def _detached_routers() -> None:
-    # the bot's routers are module-level objects: a second build in the same process must start
-    # from detached routers (aiogram refuses to attach a router that already has a parent)
-    for router in (commands.router, messages.router, callbacks.router, payments.router):
+def _detached_routers() -> Iterator[None]:
+    # the bot's routers are module-level objects: a dispatcher built here must start from detached
+    # routers, and they are detached again afterwards so that the next build in the process works
+    routers = (commands.router, messages.router, callbacks.router, payments.router)
+    for router in routers:
+        router._parent_router = None
+    yield
+    for router in routers:
         router._parent_router = None
 
 
