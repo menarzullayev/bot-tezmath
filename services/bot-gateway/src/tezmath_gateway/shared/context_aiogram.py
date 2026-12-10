@@ -35,10 +35,10 @@ class UpdateLogContext(BaseMiddleware):
             user_id=getattr(user, "id", None),
             chat_id=getattr(chat, "id", None),
         )
-        try:
-            return await handler(event, data)
-        finally:
-            structlog.contextvars.clear_contextvars()
+        # Kept on error: aiogram logs the exception after this frame; the next update clears it.
+        result = await handler(event, data)
+        structlog.contextvars.clear_contextvars()
+        return result
 
 
 class HandlerLogContext(BaseMiddleware):

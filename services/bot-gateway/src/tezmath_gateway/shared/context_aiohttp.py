@@ -31,9 +31,9 @@ async def aiohttp_log_context(
     rid = request_id_from(request.headers.get(REQUEST_ID_HEADER))
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(request_id=rid, method=request.method, path=request.path)
-    try:
-        response = await handler(request)
-        response.headers[REQUEST_ID_HEADER] = rid
-        return response
-    finally:
-        structlog.contextvars.clear_contextvars()
+    response = await handler(request)
+    response.headers[REQUEST_ID_HEADER] = rid
+    # On an error the context stays: the framework logs the exception after this frame, and the
+    # next update or request starts clean.
+    structlog.contextvars.clear_contextvars()
+    return response

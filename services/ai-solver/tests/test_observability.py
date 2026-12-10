@@ -42,4 +42,4 @@ def test_heartbeat_url_creates_check_on_first_ping():
 
 def test_scrub_redacts_bot_token():
     token = "123456789:AAEhBOweik6ad9cxl2dYqHcW3Ut6vnsM3Q"
-    assert observability.scrub(token) == "[redacted-token]"
+    assert observability._redact(token) == "[token]"

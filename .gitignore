@@ -21,3 +21,7 @@ node_modules/
 *.sqlite3
 renders/
 uploads/
+
+# coverage data written by test runs
+.coverage
+.coverage.*

@@ -21,8 +21,8 @@ jobs:
       import-linter: true
       alembic-roundtrip: true
       db-matrix: true
-      diff-cover-min: 0
-      required-files: false
+      diff-cover-min: 80
+      required-files: true
       fluent-check: false
       # shortcut: health binds 127.0.0.1 only (0008.22), no reachable port for the docker smoke; upgrade if 0.0.0.0 is decided
       docker-build: false
