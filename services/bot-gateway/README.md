@@ -57,6 +57,6 @@ uv run pytest -q
 
 ## Texts
 
-- User texts live in `src/tezmath_gateway/presentation/locales/uz.ftl` and `ru.ftl` (Fluent). Numbers are passed as strings and formatted where they were before.
+- User texts live in `src/tezmath_gateway/presentation/locales/<lang>/messages.ftl` for uz, ru and en (Fluent; the en texts are drafts for the owner review, users get uz for en). Numbers are passed as strings and formatted where they were before.
 - AI prompts (`src/tezmath_gateway/modules/solutions/domain/prompts.py`) are not user texts and stay in code.
 - Texts that used to have only an uz and an `else` (Russian) branch still give Russian for any language other than uz (`ui_lang` in `presentation/i18n.py`); the golden record keeps this behaviour.

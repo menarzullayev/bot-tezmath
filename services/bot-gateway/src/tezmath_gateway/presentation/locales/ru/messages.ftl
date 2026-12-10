@@ -92,3 +92,14 @@ broadcast_queued = ✅ Broadcast queued: job_id={ $job_id }
 usage_ban = Usage: /ban <telegram_id>
 ban_invalid = ❌ Invalid telegram_id
 ban_done = ✅ User { $target_id } banned.
+
+# Admins see this text in Uzbek today, in every language.
+admin_panel = 🛠 *Admin Panel*
+
+    👥 Jami foydalanuvchilar: { $total_users }
+    💎 Premium: { $premium_users }
+    📊 Bugungi yechimlar: { $today_solutions }
+    📊 Jami yechimlar: { $total_solutions }
+    💰 Oylik daromad: { $revenue } UZS
+
+    📈 Yangi foydalanuvchilar (7 kun): { $new_users }

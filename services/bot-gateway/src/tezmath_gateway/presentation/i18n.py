@@ -25,8 +25,8 @@ FALLBACK_LANG = "uz"
 @cache
 def _bundle(lang: str) -> FluentBundle:
     bundle = FluentBundle([lang], use_isolating=False)
-    source = (Path(__file__).parent / "locales" / f"{lang}.ftl").read_text(encoding="utf-8")
-    bundle.add_resource(parse(source))
+    for path in sorted((Path(__file__).parent / "locales" / lang).glob("*.ftl")):
+        bundle.add_resource(parse(path.read_text(encoding="utf-8")))
     return bundle
 
 
