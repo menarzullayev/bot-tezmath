@@ -101,3 +101,13 @@ def mark_db_down() -> None:
 def is_ready() -> bool:
     """Reads the recorded state only; never calls the database or Telegram."""
     return _db_ok_at is not None and time.monotonic() - _db_ok_at < READY_MAX_AGE_S
+
+
+def route_uvicorn_logs_through_root() -> None:
+    """uvicorn installs its own handlers before it imports the app, so its error and access lines
+    would bypass this module's JSON chain (no request_id, no masking). They go to the root logger
+    instead; levels are left as uvicorn set them."""
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        logger = logging.getLogger(name)
+        logger.handlers.clear()
+        logger.propagate = True

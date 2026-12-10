@@ -28,6 +28,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
+observability.route_uvicorn_logs_through_root()
 _settings = get_settings()
 observability.init_sentry(
     _settings.sentry_dsn,

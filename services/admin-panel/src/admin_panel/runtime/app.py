@@ -58,6 +58,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 observability.configure_logging()
+observability.route_uvicorn_logs_through_root()
 
 app = FastAPI(title="TezMath Admin Panel", version="1.0.0", lifespan=lifespan)
 
