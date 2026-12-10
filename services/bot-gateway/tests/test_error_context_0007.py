@@ -6,6 +6,7 @@ a failing router is added. The gateway has no error handler of its own, so the l
 writes is the one checked: if the bot loses its middleware, this test fails.
 """
 
+import importlib
 import io
 import json
 import os
@@ -27,15 +28,15 @@ from tezmath_gateway.shared.logging_setup import configure_logging
 
 
 @pytest.fixture(autouse=True)
-def _detached_routers() -> Iterator[None]:
-    # the bot's routers are module-level objects: a dispatcher built here must start from detached
-    # routers, and they are detached again afterwards so that the next build in the process works
-    routers = (commands.router, messages.router, callbacks.router, payments.router)
-    for router in routers:
-        router._parent_router = None
+def _fresh_routers() -> Iterator[None]:
+    # The routers are module-level objects, and aiogram lets a router belong to one dispatcher only.
+    # Reloading the router modules before and after gives this test (and the next build in the
+    # same run) new, unattached routers; the bot's build code is not changed.
+    for module in (commands, messages, callbacks, payments):
+        importlib.reload(module)
     yield
-    for router in routers:
-        router._parent_router = None
+    for module in (commands, messages, callbacks, payments):
+        importlib.reload(module)
 
 
 @pytest.mark.asyncio
