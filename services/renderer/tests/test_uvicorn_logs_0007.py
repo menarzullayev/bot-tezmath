@@ -6,6 +6,7 @@ import json
 import multiprocessing
 import os
 import socket
+import sys
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -13,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from uvicorn_cli_runner import run_uvicorn_cli
-
 TESTS = Path(__file__).parent
+# CI runs pytest with --import-mode=importlib, which does not put the tests folder on sys.path
+sys.path.insert(0, str(TESTS))
 
 
 def _free_port() -> int:
@@ -26,6 +27,8 @@ def _free_port() -> int:
 
 @pytest.fixture
 def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, Any]]:
+    from uvicorn_cli_runner import run_uvicorn_cli
+
     port, probe_port = _free_port(), _free_port()
     log = tmp_path / "server.log"
     monkeypatch.setenv("PROBE_PORT", str(probe_port))
