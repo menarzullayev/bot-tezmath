@@ -1,6 +1,9 @@
 """Readiness for the heartbeat and /ready: getMe every minute and the live database check."""
 
+from typing import cast
+
 import pytest
+from aiogram import Bot
 
 from tezmath_gateway.runtime.readiness import pulse_and_check
 from tezmath_gateway.shared import db, observability
@@ -19,6 +22,10 @@ class _Bot:
             raise ConnectionError("telegram unreachable")
 
 
+def _as_bot(fake: _Bot) -> Bot:
+    return cast(Bot, fake)
+
+
 @pytest.fixture
 def db_up(monkeypatch: pytest.MonkeyPatch) -> None:
     async def live() -> bool:
@@ -30,7 +37,7 @@ def db_up(monkeypatch: pytest.MonkeyPatch) -> None:
 
 async def test_ready_when_getme_and_database_both_pass(db_up: None) -> None:
     bot = _Bot(fail=False)
-    assert await pulse_and_check(bot) is True  # type: ignore[arg-type]
+    assert await pulse_and_check(_as_bot(bot)) is True
     assert bot.calls == 1
     assert observability.is_ready()
 
@@ -47,7 +54,7 @@ async def test_a_failed_getme_is_not_ready_and_the_database_is_still_checked(
 
     monkeypatch.setattr(db, "check_live", live)
     monkeypatch.setattr(observability, "_telegram_ok_at", None)  # no good call recently
-    assert await pulse_and_check(_Bot(fail=True)) is False  # type: ignore[arg-type]
+    assert await pulse_and_check(_Bot(fail=True)) is False
     assert checked == [1]
 
 
@@ -59,11 +66,11 @@ async def test_a_down_database_is_not_ready_even_when_telegram_answers(
         return False
 
     monkeypatch.setattr(db, "check_live", down)
-    assert await pulse_and_check(_Bot(fail=False)) is False  # type: ignore[arg-type]
+    assert await pulse_and_check(_Bot(fail=False)) is False
     assert not observability.is_ready()
 
 
 async def test_getme_has_its_own_short_timeout(db_up: None) -> None:
     bot = _Bot(fail=False)
-    await pulse_and_check(bot)  # type: ignore[arg-type]
+    await pulse_and_check(_as_bot(bot))
     assert bot.timeouts == [10]
