@@ -1,0 +1,1730 @@
+{
+ "admin|en": [
+  [
+   "reply",
+   "🛠 *Admin Panel*\n\n👥 Jami foydalanuvchilar: 12345\n💎 Premium: 999\n📊 Bugungi yechimlar: 42\n📊 Jami yechimlar: 12345000\n💰 Oylik daromad: 12,345,678 UZS\n\n📈 Yangi foydalanuvchilar (7 kun): 7",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "admin|ru": [
+  [
+   "reply",
+   "🛠 *Admin Panel*\n\n👥 Jami foydalanuvchilar: 12345\n💎 Premium: 999\n📊 Bugungi yechimlar: 42\n📊 Jami yechimlar: 12345000\n💰 Oylik daromad: 12,345,678 UZS\n\n📈 Yangi foydalanuvchilar (7 kun): 7",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "admin|uz": [
+  [
+   "reply",
+   "🛠 *Admin Panel*\n\n👥 Jami foydalanuvchilar: 12345\n💎 Premium: 999\n📊 Bugungi yechimlar: 42\n📊 Jami yechimlar: 12345000\n💰 Oylik daromad: 12,345,678 UZS\n\n📈 Yangi foydalanuvchilar (7 kun): 7",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "ban|en|'777002 extra'": [
+  [
+   "reply",
+   "✅ User 777002 banned.",
+   {}
+  ]
+ ],
+ "ban|en|'abc'": [
+  [
+   "reply",
+   "❌ Invalid telegram_id",
+   {}
+  ]
+ ],
+ "ban|en|None": [
+  [
+   "reply",
+   "Usage: /ban <telegram_id>",
+   {}
+  ]
+ ],
+ "ban|ru|'777002 extra'": [
+  [
+   "reply",
+   "✅ User 777002 banned.",
+   {}
+  ]
+ ],
+ "ban|ru|'abc'": [
+  [
+   "reply",
+   "❌ Invalid telegram_id",
+   {}
+  ]
+ ],
+ "ban|ru|None": [
+  [
+   "reply",
+   "Usage: /ban <telegram_id>",
+   {}
+  ]
+ ],
+ "ban|uz|'777002 extra'": [
+  [
+   "reply",
+   "✅ User 777002 banned.",
+   {}
+  ]
+ ],
+ "ban|uz|'abc'": [
+  [
+   "reply",
+   "❌ Invalid telegram_id",
+   {}
+  ]
+ ],
+ "ban|uz|None": [
+  [
+   "reply",
+   "Usage: /ban <telegram_id>",
+   {}
+  ]
+ ],
+ "broadcast|en|'12'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|en|'hello there'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|en|None": [
+  [
+   "reply",
+   "Usage: /broadcast <message>",
+   {}
+  ]
+ ],
+ "broadcast|ru|'12'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|ru|'hello there'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|ru|None": [
+  [
+   "reply",
+   "Usage: /broadcast <message>",
+   {}
+  ]
+ ],
+ "broadcast|uz|'12'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|uz|'hello there'": [
+  [
+   "reply",
+   "✅ Broadcast queued: job_id=job-7",
+   {}
+  ]
+ ],
+ "broadcast|uz|None": [
+  [
+   "reply",
+   "Usage: /broadcast <message>",
+   {}
+  ]
+ ],
+ "help|en": [
+  [
+   "reply",
+   "📚 *Yordam*\n\n✏️ Matn yuboring — masala yechilib beriladi\n📷 Rasm yuboring — masala o'qilib yechilib beriladi\n\n*Buyruqlar:*\n/profile — Profilingiz\n/premium — Premium obuna\n/history — So'nggi yechimlar\n/settings — Sozlamalar",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "help|ru": [
+  [
+   "reply",
+   "📚 *Помощь*\n\n✏️ Напишите задачу — получите решение\n📷 Отправьте фото — задача будет распознана\n\n*Команды:*\n/profile — Профиль\n/premium — Подписка\n/history — История\n/settings — Настройки",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "help|uz": [
+  [
+   "reply",
+   "📚 *Yordam*\n\n✏️ Matn yuboring — masala yechilib beriladi\n📷 Rasm yuboring — masala o'qilib yechilib beriladi\n\n*Buyruqlar:*\n/profile — Profilingiz\n/premium — Premium obuna\n/history — So'nggi yechimlar\n/settings — Sozlamalar",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "history|en|empty": [
+  [
+   "reply",
+   "📜 У вас ещё нет решений.",
+   {}
+  ]
+ ],
+ "history|en|one": [
+  [
+   "reply",
+   "📜 *Последние решения:*\n\n",
+   {
+    "parse_mode": "Markdown"
+   }
+  ],
+  [
+   "reply",
+   "🔢 `x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}...`\n📅 10.12.2026 14:05",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "rate:9:1",
+        "text": "⭐"
+       },
+       {
+        "callback_data": "rate:9:2",
+        "text": "⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:3",
+        "text": "⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:4",
+        "text": "⭐⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:5",
+        "text": "⭐⭐⭐⭐⭐"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "history|ru|empty": [
+  [
+   "reply",
+   "📜 У вас ещё нет решений.",
+   {}
+  ]
+ ],
+ "history|ru|one": [
+  [
+   "reply",
+   "📜 *Последние решения:*\n\n",
+   {
+    "parse_mode": "Markdown"
+   }
+  ],
+  [
+   "reply",
+   "🔢 `x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}...`\n📅 10.12.2026 14:05",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "rate:9:1",
+        "text": "⭐"
+       },
+       {
+        "callback_data": "rate:9:2",
+        "text": "⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:3",
+        "text": "⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:4",
+        "text": "⭐⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:5",
+        "text": "⭐⭐⭐⭐⭐"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "history|uz|empty": [
+  [
+   "reply",
+   "📜 Sizda hali yechimlar yo'q.",
+   {}
+  ]
+ ],
+ "history|uz|one": [
+  [
+   "reply",
+   "📜 *So'nggi yechimlar:*\n\n",
+   {
+    "parse_mode": "Markdown"
+   }
+  ],
+  [
+   "reply",
+   "🔢 `x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}x*_{<y>}...`\n📅 10.12.2026 14:05",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "rate:9:1",
+        "text": "⭐"
+       },
+       {
+        "callback_data": "rate:9:2",
+        "text": "⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:3",
+        "text": "⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:4",
+        "text": "⭐⭐⭐⭐"
+       },
+       {
+        "callback_data": "rate:9:5",
+        "text": "⭐⭐⭐⭐⭐"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "kb|language": {
+  "markup": "{'inline_keyboard': [[{'text': \"🇺🇿 O'zbek\", 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:lang:uz', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '🇷🇺 Русский', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:lang:ru', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|main_menu|en": {
+  "markup": "{'inline_keyboard': [[{'text': '📐 Masala yechish', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:solve', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '👤 Profil', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:profile', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '💎 Premium', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:premium', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '📜 Tarix', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:history', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⚙️ Sozlamalar', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:settings', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|main_menu|ru": {
+  "markup": "{'inline_keyboard': [[{'text': '📐 Решить задачу', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:solve', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '👤 Профиль', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:profile', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '💎 Premium', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:premium', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '📜 История', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:history', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⚙️ Настройки', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:settings', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|main_menu|uz": {
+  "markup": "{'inline_keyboard': [[{'text': '📐 Masala yechish', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:solve', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '👤 Profil', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:profile', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '💎 Premium', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:premium', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '📜 Tarix', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:history', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⚙️ Sozlamalar', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:settings', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|premium|en": {
+  "markup": "{'inline_keyboard': [[{'text': '💳 Payme', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:payme:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '💳 Click', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:click:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '⭐ Telegram Stars', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:stars:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '🔙 Назад', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:main', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|premium|ru": {
+  "markup": "{'inline_keyboard': [[{'text': '💳 Payme', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:payme:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '💳 Click', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:click:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '⭐ Telegram Stars', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:stars:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '🔙 Назад', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:main', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|premium|uz": {
+  "markup": "{'inline_keyboard': [[{'text': '💳 Payme', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:payme:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '💳 Click', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:click:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '⭐ Telegram Stars', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'pay:stars:monthly', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}], [{'text': '🔙 Orqaga', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'menu:main', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "kb|rating|7": {
+  "markup": "{'inline_keyboard': [[{'text': '⭐', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'rate:7:1', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⭐⭐', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'rate:7:2', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⭐⭐⭐', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'rate:7:3', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⭐⭐⭐⭐', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'rate:7:4', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}, {'text': '⭐⭐⭐⭐⭐', 'icon_custom_emoji_id': None, 'style': None, 'url': None, 'callback_data': 'rate:7:5', 'web_app': None, 'login_url': None, 'switch_inline_query': None, 'switch_inline_query_current_chat': None, 'switch_inline_query_chosen_chat': None, 'copy_text': None, 'callback_game': None, 'pay': None, 'disabled': None}]], 'force_reply': None}"
+ },
+ "menu|en|lang:ru": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Настройки сохранены.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Решить задачу"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Профиль"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 История"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Настройки"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|en|lang:uz": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Sozlamalar saqlandi.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Masala yechish"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Profil"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 Tarix"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Sozlamalar"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|en|main": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "👋 Assalomu alaykum! TezMath botiga xush kelibsiz!\n\n📐 Matematika masalangizni yozing yoki rasm yuboring.",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Masala yechish"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Profil"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 Tarix"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Sozlamalar"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|en|settings": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "⚙️ *Настройки*\n\nВыберите язык:",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:lang:uz",
+         "text": "🇺🇿 O'zbek"
+        },
+        {
+         "callback_data": "menu:lang:ru",
+         "text": "🇷🇺 Русский"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|en|solve": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✏️ Напишите задачу или отправьте фото:",
+    {}
+   ]
+  ]
+ },
+ "menu|en|unknown": {
+  "answers": [
+   null
+  ],
+  "message": []
+ },
+ "menu|ru|lang:ru": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Настройки сохранены.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Решить задачу"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Профиль"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 История"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Настройки"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|ru|lang:uz": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Sozlamalar saqlandi.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Masala yechish"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Profil"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 Tarix"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Sozlamalar"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|ru|main": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "👋 Добро пожаловать в TezMath!\n\n📐 Напишите задачу или отправьте фото.",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Решить задачу"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Профиль"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 История"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Настройки"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|ru|settings": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "⚙️ *Настройки*\n\nВыберите язык:",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:lang:uz",
+         "text": "🇺🇿 O'zbek"
+        },
+        {
+         "callback_data": "menu:lang:ru",
+         "text": "🇷🇺 Русский"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|ru|solve": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✏️ Напишите задачу или отправьте фото:",
+    {}
+   ]
+  ]
+ },
+ "menu|ru|unknown": {
+  "answers": [
+   null
+  ],
+  "message": []
+ },
+ "menu|uz|lang:ru": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Настройки сохранены.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Решить задачу"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Профиль"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 История"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Настройки"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|uz|lang:uz": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✅ Sozlamalar saqlandi.",
+    {
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Masala yechish"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Profil"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 Tarix"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Sozlamalar"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|uz|main": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "👋 Assalomu alaykum! TezMath botiga xush kelibsiz!\n\n📐 Matematika masalangizni yozing yoki rasm yuboring.",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:solve",
+         "text": "📐 Masala yechish"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:profile",
+         "text": "👤 Profil"
+        },
+        {
+         "callback_data": "menu:premium",
+         "text": "💎 Premium"
+        }
+       ],
+       [
+        {
+         "callback_data": "menu:history",
+         "text": "📜 Tarix"
+        },
+        {
+         "callback_data": "menu:settings",
+         "text": "⚙️ Sozlamalar"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|uz|settings": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "⚙️ *Sozlamalar*\n\nTilni tanlang:",
+    {
+     "parse_mode": "Markdown",
+     "reply_markup": {
+      "inline_keyboard": [
+       [
+        {
+         "callback_data": "menu:lang:uz",
+         "text": "🇺🇿 O'zbek"
+        },
+        {
+         "callback_data": "menu:lang:ru",
+         "text": "🇷🇺 Русский"
+        }
+       ]
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "menu|uz|solve": {
+  "answers": [
+   null
+  ],
+  "message": [
+   [
+    "edit",
+    "✏️ Masalangizni yozing yoki rasm yuboring:",
+    {}
+   ]
+  ]
+ },
+ "menu|uz|unknown": {
+  "answers": [
+   null
+  ],
+  "message": []
+ },
+ "pay|click-error|en": [
+  [
+   "reply",
+   "❌ Xatolik yuz berdi. Qayta urinib ko'ring.",
+   {}
+  ]
+ ],
+ "pay|click-error|ru": [
+  [
+   "reply",
+   "❌ Произошла ошибка. Попробуйте ещё раз.",
+   {}
+  ]
+ ],
+ "pay|click-error|uz": [
+  [
+   "reply",
+   "❌ Xatolik yuz berdi. Qayta urinib ko'ring.",
+   {}
+  ]
+ ],
+ "pay|payme|en": [
+  [
+   "reply",
+   "💎 Оформление Premium...\n\n🔗 Ссылка на оплату готова.\n⏱ Действует: 15 минут",
+   {
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "text": "💳 Страница оплаты",
+        "url": "https://pay.example/order-1"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "pay|payme|ru": [
+  [
+   "reply",
+   "💎 Оформление Premium...\n\n🔗 Ссылка на оплату готова.\n⏱ Действует: 15 минут",
+   {
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "text": "💳 Страница оплаты",
+        "url": "https://pay.example/order-1"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "pay|payme|uz": [
+  [
+   "reply",
+   "💎 Premium olinmoqda...\n\n🔗 To'lov havolasi tayyor.\n⏱ Muddat: 15 daqiqa",
+   {
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "text": "💳 To'lov sahifasi",
+        "url": "https://pay.example/order-1"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "pay|stars|en": {
+  "invoices": [
+   {
+    "chat_id": 777001,
+    "currency": "XTR",
+    "description": "Безлимитные задачи, быстрые ответы, LaTeX рендеринг",
+    "payload": "premium:stars:1:monthly",
+    "prices": "[LabeledPrice(label='Premium', amount=150)]",
+    "provider_token": "",
+    "title": "TezMath Premium (1 мес)"
+   }
+  ]
+ },
+ "pay|stars|ru": {
+  "invoices": [
+   {
+    "chat_id": 777001,
+    "currency": "XTR",
+    "description": "Безлимитные задачи, быстрые ответы, LaTeX рендеринг",
+    "payload": "premium:stars:1:monthly",
+    "prices": "[LabeledPrice(label='Premium', amount=150)]",
+    "provider_token": "",
+    "title": "TezMath Premium (1 мес)"
+   }
+  ]
+ },
+ "pay|stars|uz": {
+  "invoices": [
+   {
+    "chat_id": 777001,
+    "currency": "XTR",
+    "description": "Cheksiz masala yechish, tez javob, LaTeX render",
+    "payload": "premium:stars:1:monthly",
+    "prices": "[LabeledPrice(label='Premium', amount=150)]",
+    "provider_token": "",
+    "title": "TezMath Premium (1 oy)"
+   }
+  ]
+ },
+ "premium|en|''|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|en|''|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|en|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|en|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|en|'Ali'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|en|'Ali'|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|ru|''|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|ru|''|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|ru|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|ru|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|ru|'Ali'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *30,000 UZS/мес*\n\nВыберите способ оплаты:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Назад"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|ru|'Ali'|premium=True": [
+  [
+   "reply",
+   "✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|uz|''|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Cheksiz masalalar yechish\n✅ Tezkor javob (1 soniya)\n✅ Rasm orqali masala yuborish\n✅ Yechim tarixi (1 yillik)\n✅ LaTeX render qilingan yechimlar\n\n💰 Narx: *30,000 UZS/oy*\n\nTo'lov usulini tanlang:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Orqaga"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|uz|''|premium=True": [
+  [
+   "reply",
+   "✨ Siz allaqachon *Premium* foydalanuvchisiz!\n\n📅 Muddati: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|uz|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Cheksiz masalalar yechish\n✅ Tezkor javob (1 soniya)\n✅ Rasm orqali masala yuborish\n✅ Yechim tarixi (1 yillik)\n✅ LaTeX render qilingan yechimlar\n\n💰 Narx: *30,000 UZS/oy*\n\nTo'lov usulini tanlang:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Orqaga"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|uz|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "✨ Siz allaqachon *Premium* foydalanuvchisiz!\n\n📅 Muddati: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "premium|uz|'Ali'|premium=False": [
+  [
+   "reply",
+   "💎 *TezMath Premium*\n\n✅ Cheksiz masalalar yechish\n✅ Tezkor javob (1 soniya)\n✅ Rasm orqali masala yuborish\n✅ Yechim tarixi (1 yillik)\n✅ LaTeX render qilingan yechimlar\n\n💰 Narx: *30,000 UZS/oy*\n\nTo'lov usulini tanlang:",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "pay:payme:monthly",
+        "text": "💳 Payme"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:click:monthly",
+        "text": "💳 Click"
+       }
+      ],
+      [
+       {
+        "callback_data": "pay:stars:monthly",
+        "text": "⭐ Telegram Stars"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:main",
+        "text": "🔙 Orqaga"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "premium|uz|'Ali'|premium=True": [
+  [
+   "reply",
+   "✨ Siz allaqachon *Premium* foydalanuvchisiz!\n\n📅 Muddati: 15.03.2027",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|''|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: \n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|''|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: \n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: A*_{<b>&\n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: A*_{<b>&\n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|'Ali'|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: Ali\n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|en|'Ali'|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: Ali\n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|''|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: \n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|''|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: \n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: A*_{<b>&\n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: A*_{<b>&\n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|'Ali'|premium=False": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: Ali\n💎 Тип: Бесплатный\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 12345/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|ru|'Ali'|premium=True": [
+  [
+   "reply",
+   "👤 *Ваш профиль*\n\n🆔 ID: `777001`\n👤 Имя: Ali\n💎 Тип: Premium ✨\n\n📊 *Статистика:*\n✅ Всего решений: 12345\n⭐ Средний рейтинг: 4.2\n📅 Осталось сегодня: 999999/5\n\n📅 Дата регистрации: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|''|premium=False": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: \n💎 Tur: Bepul\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 12345/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|''|premium=True": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: \n💎 Tur: Premium ✨\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 999999/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|'A*_{<b>&'|premium=False": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: A*_{<b>&\n💎 Tur: Bepul\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 12345/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|'A*_{<b>&'|premium=True": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: A*_{<b>&\n💎 Tur: Premium ✨\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 999999/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|'Ali'|premium=False": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: Ali\n💎 Tur: Bepul\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 12345/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "profile|uz|'Ali'|premium=True": [
+  [
+   "reply",
+   "👤 *Profilingiz*\n\n🆔 ID: `777001`\n👤 Ism: Ali\n💎 Tur: Premium ✨\n\n📊 *Statistika:*\n✅ Jami yechimlar: 12345\n⭐ O'rtacha reyting: 4.2\n📅 Bugun qolgan: 999999/5\n\n📅 Ro'yxatdan o'tgan: 01.02.2026",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "rating|en": {
+  "answers": [
+   "⭐ Спасибо! (4/5)"
+  ]
+ },
+ "rating|ru": {
+  "answers": [
+   "⭐ Спасибо! (4/5)"
+  ]
+ },
+ "rating|uz": {
+  "answers": [
+   "⭐ Rahmat! (4/5)"
+  ]
+ },
+ "stars-success|en": [
+  [
+   "reply",
+   "🎉 *Premium активирован!*\n\n✨ Теперь вы можете решать неограниченное количество задач!",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "stars-success|ru": [
+  [
+   "reply",
+   "🎉 *Premium активирован!*\n\n✨ Теперь вы можете решать неограниченное количество задач!",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "stars-success|uz": [
+  [
+   "reply",
+   "🎉 *Premium faollashtirildi!*\n\n✨ Endi siz cheksiz masala yechishingiz mumkin!",
+   {
+    "parse_mode": "Markdown"
+   }
+  ]
+ ],
+ "welcome|en": [
+  [
+   "reply",
+   "👋 Assalomu alaykum! TezMath botiga xush kelibsiz!\n\n📐 Matematika masalangizni yozing yoki rasm yuboring.",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "menu:solve",
+        "text": "📐 Masala yechish"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:profile",
+        "text": "👤 Profil"
+       },
+       {
+        "callback_data": "menu:premium",
+        "text": "💎 Premium"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:history",
+        "text": "📜 Tarix"
+       },
+       {
+        "callback_data": "menu:settings",
+        "text": "⚙️ Sozlamalar"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "welcome|ru": [
+  [
+   "reply",
+   "👋 Добро пожаловать в TezMath!\n\n📐 Напишите задачу или отправьте фото.",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "menu:solve",
+        "text": "📐 Решить задачу"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:profile",
+        "text": "👤 Профиль"
+       },
+       {
+        "callback_data": "menu:premium",
+        "text": "💎 Premium"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:history",
+        "text": "📜 История"
+       },
+       {
+        "callback_data": "menu:settings",
+        "text": "⚙️ Настройки"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ],
+ "welcome|uz": [
+  [
+   "reply",
+   "👋 Assalomu alaykum! TezMath botiga xush kelibsiz!\n\n📐 Matematika masalangizni yozing yoki rasm yuboring.",
+   {
+    "parse_mode": "Markdown",
+    "reply_markup": {
+     "inline_keyboard": [
+      [
+       {
+        "callback_data": "menu:solve",
+        "text": "📐 Masala yechish"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:profile",
+        "text": "👤 Profil"
+       },
+       {
+        "callback_data": "menu:premium",
+        "text": "💎 Premium"
+       }
+      ],
+      [
+       {
+        "callback_data": "menu:history",
+        "text": "📜 Tarix"
+       },
+       {
+        "callback_data": "menu:settings",
+        "text": "⚙️ Sozlamalar"
+       }
+      ]
+     ]
+    }
+   }
+  ]
+ ]
+}

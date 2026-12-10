@@ -1,0 +1,132 @@
+presentation\keyboards.py:7	InlineKeyboardButton(text=)	📐 Masala yechish
+presentation\keyboards.py:9	InlineKeyboardButton(text=)	👤 Profil
+presentation\keyboards.py:10	InlineKeyboardButton(text=)	💎 Premium
+presentation\keyboards.py:13	InlineKeyboardButton(text=)	📜 Tarix
+presentation\keyboards.py:14	InlineKeyboardButton(text=)	⚙️ Sozlamalar
+presentation\keyboards.py:18	InlineKeyboardButton(text=)	📐 Решить задачу
+presentation\keyboards.py:20	InlineKeyboardButton(text=)	👤 Профиль
+presentation\keyboards.py:21	InlineKeyboardButton(text=)	💎 Premium
+presentation\keyboards.py:24	InlineKeyboardButton(text=)	📜 История
+presentation\keyboards.py:25	InlineKeyboardButton(text=)	⚙️ Настройки
+presentation\keyboards.py:29	InlineKeyboardMarkup	uz
+presentation\keyboards.py:35	InlineKeyboardButton(text=)	💳 Payme
+presentation\keyboards.py:36	InlineKeyboardButton(text=)	💳 Click
+presentation\keyboards.py:37	InlineKeyboardButton(text=)	⭐ Telegram Stars
+presentation\keyboards.py:40	InlineKeyboardButton(text=)	uz
+presentation\keyboards.py:40	InlineKeyboardButton(text=)	🔙 Orqaga
+presentation\keyboards.py:40	InlineKeyboardButton(text=)	🔙 Назад
+presentation\keyboards.py:65	InlineKeyboardButton(text=)	🇺🇿 O'zbek
+presentation\keyboards.py:66	InlineKeyboardButton(text=)	🇷🇺 Русский
+presentation\routers\callbacks.py:49	edit_text	welcome
+presentation\routers\callbacks.py:54	assign:msg	✏️ Masalangizni yozing yoki rasm yuboring:
+presentation\routers\callbacks.py:55	assign:msg	uz
+presentation\routers\callbacks.py:56	assign:msg	✏️ Напишите задачу или отправьте фото:
+presentation\routers\callbacks.py:71	assign:msg	⚙️ *Sozlamalar*\n\nTilni tanlang:
+presentation\routers\callbacks.py:72	assign:msg	uz
+presentation\routers\callbacks.py:73	assign:msg	⚙️ *Настройки*\n\nВыберите язык:
+presentation\routers\callbacks.py:82	edit_text	settings_saved
+presentation\routers\callbacks.py:104	assign:msg	Rahmat!
+presentation\routers\callbacks.py:104	assign:msg	uz
+presentation\routers\callbacks.py:104	assign:msg	Спасибо!
+presentation\routers\callbacks.py:141	assign:title	TezMath Premium (1 oy)
+presentation\routers\callbacks.py:141	assign:title	TezMath Premium (1 мес)
+presentation\routers\callbacks.py:141	assign:title	uz
+presentation\routers\callbacks.py:143	assign:description	Cheksiz masala yechish, tez javob, LaTeX render
+presentation\routers\callbacks.py:144	assign:description	uz
+presentation\routers\callbacks.py:145	assign:description	Безлимитные задачи, быстрые ответы, LaTeX рендеринг
+presentation\routers\callbacks.py:147	LabeledPrice(label=)	Premium
+presentation\routers\callbacks.py:164	reply	error
+presentation\routers\callbacks.py:183	reply	error
+presentation\routers\callbacks.py:186	assign:label	uz
+presentation\routers\callbacks.py:186	assign:label	💳 To'lov sahifasi
+presentation\routers\callbacks.py:186	assign:label	💳 Страница оплаты
+presentation\routers\callbacks.py:188	InlineKeyboardButton	payment_url
+presentation\routers\callbacks.py:191	assign:msg	💎 Premium olinmoqda...\n\n🔗 To'lov havolasi tayyor.\n⏱ Muddat: 15 daqiqa
+presentation\routers\callbacks.py:192	assign:msg	uz
+presentation\routers\callbacks.py:193	assign:msg	💎 Оформление Premium...\n\n🔗 Ссылка на оплату готова.\n⏱ Действует: 15 минут
+presentation\routers\commands.py:36	reply	welcome
+presentation\routers\commands.py:42	reply	help
+presentation\routers\commands.py:55	assign:text	👤 *Profilingiz*\n\n🆔 ID: `
+presentation\routers\commands.py:56	assign:text	`\n👤 Ism: 
+presentation\routers\commands.py:56	assign:text	telegram_id
+presentation\routers\commands.py:57	assign:text	\n💎 Tur: 
+presentation\routers\commands.py:57	assign:text	full_name
+presentation\routers\commands.py:58	assign:text	\n\n📊 *Statistika:*\n✅ Jami yechimlar: 
+presentation\routers\commands.py:58	assign:text	Bepul
+presentation\routers\commands.py:58	assign:text	Premium ✨
+presentation\routers\commands.py:60	assign:text	\n⭐ O'rtacha reyting: 
+presentation\routers\commands.py:60	assign:text	total_solutions
+presentation\routers\commands.py:61	assign:text	\n📅 Bugun qolgan: 
+presentation\routers\commands.py:61	assign:text	.1f
+presentation\routers\commands.py:61	assign:text	avg_rating
+presentation\routers\commands.py:62	assign:text	\n\n📅 Ro'yxatdan o'tgan: 
+presentation\routers\commands.py:63	assign:text	joined_at
+presentation\routers\commands.py:67	assign:text	👤 *Ваш профиль*\n\n🆔 ID: `
+presentation\routers\commands.py:68	assign:text	`\n👤 Имя: 
+presentation\routers\commands.py:68	assign:text	telegram_id
+presentation\routers\commands.py:69	assign:text	\n💎 Тип: 
+presentation\routers\commands.py:69	assign:text	full_name
+presentation\routers\commands.py:70	assign:text	\n\n📊 *Статистика:*\n✅ Всего решений: 
+presentation\routers\commands.py:70	assign:text	Premium ✨
+presentation\routers\commands.py:70	assign:text	Бесплатный
+presentation\routers\commands.py:72	assign:text	\n⭐ Средний рейтинг: 
+presentation\routers\commands.py:72	assign:text	total_solutions
+presentation\routers\commands.py:73	assign:text	\n📅 Осталось сегодня: 
+presentation\routers\commands.py:73	assign:text	.1f
+presentation\routers\commands.py:73	assign:text	avg_rating
+presentation\routers\commands.py:74	assign:text	\n\n📅 Дата регистрации: 
+presentation\routers\commands.py:75	assign:text	joined_at
+presentation\routers\commands.py:87	assign:text	✨ Siz allaqachon *Premium* foydalanuvchisiz!\n\n📅 Muddati: 
+presentation\routers\commands.py:89	assign:text	✨ Вы уже *Premium* пользователь!\n\n📅 Истекает: 
+presentation\routers\commands.py:95	assign:text	💎 *TezMath Premium*\n\n✅ Cheksiz masalalar yechish\n✅ Tezkor javob (1 soniya)\n✅ Rasm orqali masala yuborish\n✅ Yechim tarixi (1 yillik)\n✅ LaTeX render qilingan yechimlar\n\n💰 Narx: *
+presentation\routers\commands.py:101	assign:text	 UZS/oy*\n\nTo'lov usulini tanlang:
+presentation\routers\commands.py:106	assign:text	💎 *TezMath Premium*\n\n✅ Неограниченное решение задач\n✅ Быстрый ответ (1 секунда)\n✅ Отправка фото задач\n✅ История решений (1 год)\n✅ Решения с LaTeX рендерингом\n\n💰 Цена: *
+presentation\routers\commands.py:112	assign:text	 UZS/мес*\n\nВыберите способ оплаты:
+presentation\routers\commands.py:123	assign:msg	uz
+presentation\routers\commands.py:123	assign:msg	📜 Sizda hali yechimlar yo'q.
+presentation\routers\commands.py:123	assign:msg	📜 У вас ещё нет решений.
+presentation\routers\commands.py:127	assign:header	uz
+presentation\routers\commands.py:127	assign:header	📜 *So'nggi yechimlar:*\n\n
+presentation\routers\commands.py:127	assign:header	📜 *Последние решения:*\n\n
+presentation\routers\commands.py:132	assign:preview	input_text
+presentation\routers\commands.py:132	assign:preview	input_text
+presentation\routers\commands.py:132	assign:preview	input_text
+presentation\routers\commands.py:136	reply	id
+presentation\routers\commands.py:191	assign:msg	uz
+presentation\routers\commands.py:191	assign:msg	⚙️ *Sozlamalar*\n\nTilni tanlang:
+presentation\routers\commands.py:191	assign:msg	⚙️ *Настройки*\n\nВыберите язык:
+presentation\routers\commands.py:202	reply	⛔ Access denied.
+presentation\routers\commands.py:207	assign:text	🛠 *Admin Panel*\n\n👥 Jami foydalanuvchilar: 
+presentation\routers\commands.py:208	assign:text	\n💎 Premium: 
+presentation\routers\commands.py:208	assign:text	total_users
+presentation\routers\commands.py:209	assign:text	\n📊 Bugungi yechimlar: 
+presentation\routers\commands.py:209	assign:text	premium_users
+presentation\routers\commands.py:210	assign:text	\n📊 Jami yechimlar: 
+presentation\routers\commands.py:210	assign:text	today_solutions
+presentation\routers\commands.py:211	assign:text	\n💰 Oylik daromad: 
+presentation\routers\commands.py:211	assign:text	total_solutions
+presentation\routers\commands.py:212	assign:text	 UZS\n\n📈 Yangi foydalanuvchilar (7 kun): 
+presentation\routers\commands.py:212	assign:text	monthly_revenue
+presentation\routers\commands.py:213	assign:text	new_users_7d
+presentation\routers\commands.py:229	reply	Usage: /broadcast <message>
+presentation\routers\commands.py:233	reply	✅ Broadcast queued: job_id=
+presentation\routers\commands.py:247	reply	Usage: /ban <telegram_id>
+presentation\routers\commands.py:253	reply	❌ Invalid telegram_id
+presentation\routers\commands.py:257	reply	 banned.
+presentation\routers\commands.py:257	reply	✅ User 
+presentation\routers\messages.py:50	reply	solution_text
+presentation\routers\messages.py:51	reply	solution_id
+presentation\routers\messages.py:58	reply	rate_remaining
+presentation\routers\messages.py:78	reply	limit_exceeded
+presentation\routers\messages.py:110	reply	processing
+presentation\routers\messages.py:128	edit_text	error
+presentation\routers\messages.py:145	reply	limit_exceeded
+presentation\routers\messages.py:155	reply	photo_too_large
+presentation\routers\messages.py:176	reply	processing_photo
+presentation\routers\messages.py:194	edit_text	error
+presentation\routers\payments.py:35	assign:msg	🎉 *Premium faollashtirildi!*\n\n✨ Endi siz cheksiz masala yechishingiz mumkin!
+presentation\routers\payments.py:36	assign:msg	uz
+presentation\routers\payments.py:37	assign:msg	🎉 *Premium активирован!*\n\n✨ Теперь вы можете решать неограниченное количество задач!
+shared\logging_setup.py:90	assign:msg	, got 
+shared\logging_setup.py:90	assign:msg	LOG_FORMAT must be one of 
+TOTAL 131
