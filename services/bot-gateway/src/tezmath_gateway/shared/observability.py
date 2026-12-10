@@ -27,7 +27,7 @@ DB_UP = Gauge("bot_gateway_db_up", "1 when the last database connect succeeded",
 
 # Bot API tokens (as the template matches them) and user:password@ in any URL, e.g. database URLs.
 _TOKEN = re.compile(r"\d{6,}:[A-Za-z0-9_-]{30,}")
-_URL_PASSWORD = re.compile(r"(://[^:/@\s]+:)[^@\s/]+(@)")
+_URL_PASSWORD = re.compile(r"(://[^:/@\s]*:)[^@\s/]+(@)")
 _secrets: list[str] = []  # the service's own secret values, set by init_sentry
 _db_ok_at: float | None = None
 _telegram_ok_at: float | None = None

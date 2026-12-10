@@ -106,3 +106,14 @@ def test_configured_secrets_are_redacted_wherever_they_appear(capture: _Capture)
     except ValueError:
         stdlib_log.exception("request rejected")
     _assert_clean(capture, [key])
+
+
+def test_a_redis_url_with_only_a_password_is_redacted(capture: _Capture) -> None:
+    observability.init_sentry(DSN)
+    password = _secret("redis-pass")
+    url = f"redis://:{password}@cache.internal:6379/0"
+    try:
+        raise ConnectionError(f"could not connect to {url}")
+    except ConnectionError:
+        stdlib_log.exception("cache connect failed")
+    _assert_clean(capture, [password])
