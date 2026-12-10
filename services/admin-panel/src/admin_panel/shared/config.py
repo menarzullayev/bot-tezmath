@@ -47,4 +47,4 @@ class ObservabilitySettings(BaseSettings):
     sentry_dsn: str = ""
     probe_port: int = 9125  # loopback probes; one port per service (0008.22)
     hc_ping_key: str = ""
-    hc_slug: str = ""
+    hc_slug: str = "bot-tezmath-admin-panel"  # one check per process (0008.11b)

@@ -64,7 +64,7 @@ plugins = ["pydantic.mypy"]
 
 # boto3 ships no py.typed or stubs in this lock; the untyped import is accepted, nothing else is hidden
 [[tool.mypy.overrides]]
-module = ["boto3", "boto3.*"]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.importlinter]

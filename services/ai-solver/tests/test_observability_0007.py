@@ -148,3 +148,24 @@ async def test_aiohttp_error_keeps_the_request_context() -> None:
         await aiohttp_log_context(request, boom)
     assert structlog.contextvars.get_contextvars()["request_id"] == "r1"
     structlog.contextvars.clear_contextvars()
+
+
+def test_key_alone_builds_the_standard_check_url() -> None:
+    from tezmath_ai_solver.shared.config import Settings
+
+    slug = Settings.model_fields["hc_slug"].default
+    assert slug == "bot-tezmath-ai-solver"
+    assert (
+        health.heartbeat_url("KEY", slug)
+        == "https://hc-ping.com/KEY/bot-tezmath-ai-solver?create=1"
+    )
+
+
+async def test_a_ping_error_of_any_kind_is_swallowed_so_the_loop_goes_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def boom(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("not an aiohttp error")
+
+    monkeypatch.setattr(health.aiohttp, "ClientSession", boom)
+    await health._send_ping("https://hc-ping.com/KEY/x?create=1")
