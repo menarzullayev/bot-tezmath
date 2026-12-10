@@ -3,12 +3,13 @@
 import asyncio
 import os
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, cast
 
 os.environ.setdefault("BOT_TOKEN", "123456:TEST-TOKEN-FOR-MAIN")
 os.environ.setdefault("ANTHROPIC_API_KEY", "fake")
 
 import pytest
+from aiogram import Bot, Dispatcher
 
 from tezmath_gateway.runtime import main as entry
 from tezmath_gateway.runtime import probes
@@ -95,7 +96,9 @@ async def test_polling_starts_after_probes_and_heartbeat_and_shuts_down(
 ) -> None:
     bot = FakeBot()
     dp = FakeDispatcher()
-    task = asyncio.create_task(entry._run(bot, dp, _settings("development")))  # type: ignore[arg-type]
+    task = asyncio.create_task(
+        entry._run(cast(Bot, bot), cast(Dispatcher, dp), _settings("development"))
+    )
     await asyncio.wait_for(dp.started.wait(), timeout=5)
     assert order[:2] == ["probes:9120", "heartbeat:KEY:bot-tezmath-bot-gateway"]
     task.cancel()
@@ -110,7 +113,7 @@ async def test_shutdown_closes_the_bot_and_stops_the_heartbeat_when_polling_rais
     bot = FakeBot()
     dp = FakeDispatcher(polling_error=RuntimeError("polling broke"))
     with pytest.raises(RuntimeError, match="polling broke"):
-        await entry._run(bot, dp, _settings("development"))  # type: ignore[arg-type]
+        await entry._run(cast(Bot, bot), cast(Dispatcher, dp), _settings("development"))
     assert bot.session.closed
 
 
@@ -124,7 +127,7 @@ async def test_production_uses_the_webhook_after_the_probes(
 
     monkeypatch.setattr(entry, "run_webhook", fake_webhook)
     bot = FakeBot()
-    await entry._run(bot, FakeDispatcher(), _settings("production"))  # type: ignore[arg-type]
+    await entry._run(cast(Bot, bot), cast(Dispatcher, FakeDispatcher()), _settings("production"))
     assert calls == ["webhook"]
     assert bot.session.closed
 
