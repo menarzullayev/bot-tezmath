@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 
 from admin_panel.presentation.api import analytics, auth, broadcast, payments, users
 from admin_panel.runtime import probes
@@ -17,19 +18,29 @@ from admin_panel.shared.config import (
 from admin_panel.shared.context_asgi import RequestLogContext
 
 
+def _secret_values() -> tuple[str, ...]:
+    """The settings' secret values for redaction. A setting that is missing is not redacted here:
+    the service fails at its own read, as before, and the start-up stays as it was."""
+    readers: tuple[Callable[[], str], ...] = (
+        lambda: get_db_settings().database_url,
+        lambda: get_broadcast_settings().rabbitmq_url,
+        lambda: get_auth_settings().jwt_secret,
+        lambda: get_auth_settings().admin_secret,
+    )
+    values: list[str] = []
+    for read in readers:
+        try:
+            values.append(read())
+        except ValidationError:
+            continue
+    return tuple(values)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Sentry is set up here, not at import: the secrets are read when the service starts, so a
     # setting read at import cannot be cached before the environment is final.
-    observability.init_sentry(
-        ObservabilitySettings().sentry_dsn,
-        secrets=(
-            get_db_settings().database_url,
-            get_broadcast_settings().rabbitmq_url,
-            get_auth_settings().jwt_secret,
-            get_auth_settings().admin_secret,
-        ),
-    )
+    observability.init_sentry(ObservabilitySettings().sentry_dsn, secrets=_secret_values())
     # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
     settings = ObservabilitySettings()
     runner = await probes.start_probes(settings.probe_port)
