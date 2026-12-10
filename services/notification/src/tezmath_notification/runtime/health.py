@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 
 import aiohttp
 from aiohttp import web
@@ -42,9 +43,22 @@ def build_app() -> web.Application:
 async def serve(port: int) -> web.AppRunner:
     runner = web.AppRunner(build_app())
     await runner.setup()
-    # Loopback only: never reachable from outside the host (0008.22).
-    await web.TCPSite(runner, "127.0.0.1", port).start()
+    try:
+        # Loopback only: never reachable from outside the host (0008.22).
+        await web.TCPSite(runner, "127.0.0.1", port).start()
+    except OSError:
+        await runner.cleanup()
+        raise
     return runner
+
+
+async def start_probes(port: int) -> web.AppRunner | None:
+    """Loopback probes. A busy port is logged as an error; the worker goes on without them."""
+    try:
+        return await serve(port)
+    except OSError as error:
+        logger.error("probe server not started: port %s is busy (%s)", port, type(error).__name__)
+        return None
 
 
 def heartbeat_url(key: str, slug: str, suffix: str = "") -> str:
@@ -52,15 +66,33 @@ def heartbeat_url(key: str, slug: str, suffix: str = "") -> str:
     return f"{HC_BASE}/{key}/{slug}{suffix}?create=1"
 
 
-async def heartbeat_loop(key: str, slug: str) -> None:
-    url = heartbeat_url(key, slug)
+async def _send_ping(url: str) -> None:
     timeout = aiohttp.ClientTimeout(total=10)
-    async with aiohttp.ClientSession(timeout=timeout) as session:
-        while True:
-            try:
-                async with session.get(url) as resp:
-                    if resp.status >= 400:
-                        logger.warning("heartbeat ping returned %s", resp.status)
-            except aiohttp.ClientError, TimeoutError:
-                logger.warning("heartbeat ping failed")
-            await asyncio.sleep(HEARTBEAT_INTERVAL_S)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session, session.get(url) as resp:
+            if resp.status >= 400:
+                logger.warning("heartbeat ping returned %s", resp.status)
+    except aiohttp.ClientError, TimeoutError:
+        # The URL holds the ping key: log the error type only.
+        logger.warning("heartbeat ping failed")
+
+
+async def heartbeat_loop(
+    key: str | None,
+    slug: str,
+    *,
+    check_db: Callable[[], Awaitable[bool]],
+    interval_s: float | None = None,
+) -> None:
+    """Every minute: the live database check, then `ok` while it passes or `/fail` when not.
+
+    Runs without a key too; the key only decides the pings (0008.11c).
+    """
+    interval = HEARTBEAT_INTERVAL_S if interval_s is None else interval_s
+    if key:
+        await _send_ping(heartbeat_url(key, slug, "/start"))
+    while True:
+        db_ok = await check_db()
+        if key:
+            await _send_ping(heartbeat_url(key, slug, "" if db_ok else "/fail"))
+        await asyncio.sleep(interval)

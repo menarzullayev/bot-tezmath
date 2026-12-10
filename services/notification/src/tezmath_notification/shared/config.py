@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     rabbitmq_url: str
     database_url: str
     bot_token: str
-    health_port: int = 8080
+    health_port: int = 9122  # loopback probes; one port per service (0008.22)
     sentry_dsn: str = ""
     hc_ping_key: str = ""
     hc_slug: str = ""
