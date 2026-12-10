@@ -7,6 +7,8 @@ from aiogram import Bot
 from tezmath_gateway.shared import db, observability
 
 logger = logging.getLogger(__name__)
+# aiogram's default is 60 s: one slow round would hold the database check behind it
+GETME_TIMEOUT_S = 10
 
 
 async def pulse_and_check(bot: Bot) -> bool:
@@ -16,7 +18,7 @@ async def pulse_and_check(bot: Bot) -> bool:
     Ready only when both hold; a failed getMe leaves the timestamp stale, it does not raise.
     """
     try:
-        await bot.get_me()
+        await bot.get_me(request_timeout=GETME_TIMEOUT_S)
     except Exception as error:
         logger.warning("telegram pulse failed: %s", type(error).__name__)
     else:

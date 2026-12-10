@@ -10,9 +10,11 @@ class _Bot:
     def __init__(self, fail: bool) -> None:
         self.fail = fail
         self.calls = 0
+        self.timeouts: list[object] = []
 
-    async def get_me(self) -> None:
+    async def get_me(self, request_timeout: object = None) -> None:
         self.calls += 1
+        self.timeouts.append(request_timeout)
         if self.fail:
             raise ConnectionError("telegram unreachable")
 
@@ -59,3 +61,9 @@ async def test_a_down_database_is_not_ready_even_when_telegram_answers(
     monkeypatch.setattr(db, "check_live", down)
     assert await pulse_and_check(_Bot(fail=False)) is False  # type: ignore[arg-type]
     assert not observability.is_ready()
+
+
+async def test_getme_has_its_own_short_timeout(db_up: None) -> None:
+    bot = _Bot(fail=False)
+    await pulse_and_check(bot)  # type: ignore[arg-type]
+    assert bot.timeouts == [10]
