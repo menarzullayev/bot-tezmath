@@ -5,10 +5,10 @@ from aiogram import Bot, Dispatcher
 from aiogram.types import Message
 from aiohttp.test_utils import TestClient, TestServer
 
+from tezmath_gateway.runtime.probes import PROBE_HOST
+from tezmath_gateway.runtime.probes import build_app as build_probe_app
 from tezmath_gateway.runtime.webhook import (
-    PROBE_HOST,
     PUBLIC_HOST,
-    build_probe_app,
     build_webhook_app,
     validate_webhook_secret,
 )
