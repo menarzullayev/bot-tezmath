@@ -1,36 +1,54 @@
-TRANSLATIONS = {
-    "uz": {
-        "welcome": "👋 Assalomu alaykum! TezMath botiga xush kelibsiz!\n\n📐 Matematika masalangizni yozing yoki rasm yuboring.",
-        "help": "📚 *Yordam*\n\n✏️ Matn yuboring — masala yechilib beriladi\n📷 Rasm yuboring — masala o'qilib yechilib beriladi\n\n*Buyruqlar:*\n/profile — Profilingiz\n/premium — Premium obuna\n/history — So'nggi yechimlar\n/settings — Sozlamalar",
-        "limit_exceeded": "⚠️ Bugunlik bepul limitingiz tugadi ({limit} ta).\n\n💎 Premium obuna oling — cheksiz foydalaning!",
-        "processing": "⏳ Masala yechilmoqda...",
-        "error": "❌ Xatolik yuz berdi. Qayta urinib ko'ring.",
-        "rate_remaining": "📊 Bugun qolgan: {remaining}/{limit}",
-        "premium_required": "💎 Bu funksiya faqat Premium foydalanuvchilar uchun.",
-        "banned": "🚫 Hisobingiz bloklangan. Murojaat: @TezMathSupport",
-        "choose_language": "🌐 Tilni tanlang:",
-        "settings_saved": "✅ Sozlamalar saqlandi.",
-        "processing_photo": "⏳ Rasm o'qilmoqda va masala yechilmoqda...",
-        "photo_too_large": "❌ Rasm juda katta (max 10MB). Kichikroq rasm yuboring.",
-    },
-    "ru": {
-        "welcome": "👋 Добро пожаловать в TezMath!\n\n📐 Напишите задачу или отправьте фото.",
-        "help": "📚 *Помощь*\n\n✏️ Напишите задачу — получите решение\n📷 Отправьте фото — задача будет распознана\n\n*Команды:*\n/profile — Профиль\n/premium — Подписка\n/history — История\n/settings — Настройки",
-        "limit_exceeded": "⚠️ Дневной лимит исчерпан ({limit} задач).\n\n💎 Оформите Premium — без ограничений!",
-        "processing": "⏳ Решаю задачу...",
-        "error": "❌ Произошла ошибка. Попробуйте ещё раз.",
-        "rate_remaining": "📊 Осталось сегодня: {remaining}/{limit}",
-        "premium_required": "💎 Эта функция только для Premium пользователей.",
-        "banned": "🚫 Аккаунт заблокирован. Обратитесь: @TezMathSupport",
-        "choose_language": "🌐 Выберите язык:",
-        "settings_saved": "✅ Настройки сохранены.",
-        "processing_photo": "⏳ Читаю фото и решаю задачу...",
-        "photo_too_large": "❌ Фото слишком большое (max 10MB). Отправьте меньшее.",
-    },
-}
+"""Bot texts in Fluent. One .ftl file per language in `locales/`.
+
+`t(lang, key, **args)`: an unknown language falls back to uz, a key missing in the language falls
+back to uz, and an unknown key returns the key itself. Arguments are passed as strings: fluent.runtime
+would otherwise format numbers by locale (1000 -> "1 000") and wrap them in isolation marks.
+"""
+
+import logging
+from functools import cache
+from pathlib import Path
+
+from fluent.runtime import FluentBundle, resolver
+from fluent.syntax import parse
+
+logger = logging.getLogger(__name__)
+
+# fluent.runtime turns an argument longer than 2500 characters into {???}; a free-text argument
+# must come through whole (decision 0007, Fluent checklist).
+resolver.MAX_PART_LENGTH = 1_000_000
+
+SUPPORTED_LANGS = ("uz", "ru")
+FALLBACK_LANG = "uz"
+
+
+@cache
+def _bundle(lang: str) -> FluentBundle:
+    bundle = FluentBundle([lang], use_isolating=False)
+    source = (Path(__file__).parent / "locales" / f"{lang}.ftl").read_text(encoding="utf-8")
+    bundle.add_resource(parse(source))
+    return bundle
+
+
+def _format(lang: str, key: str, args: dict[str, str]) -> str | None:
+    bundle = _bundle(lang)
+    if not bundle.has_message(key):
+        return None
+    message = bundle.get_message(key)
+    if message.value is None:
+        return None
+    text, errors = bundle.format_pattern(message.value, args)
+    if errors:
+        # the key and the language only: arguments can hold user text
+        logger.warning("fluent format error key=%s lang=%s", key, lang)
+    return str(text)
 
 
 def t(lang: str, key: str, **kwargs: object) -> str:
-    lang = lang if lang in TRANSLATIONS else "uz"
-    text = TRANSLATIONS[lang].get(key, TRANSLATIONS["uz"].get(key, key))
-    return text.format(**kwargs) if kwargs else text
+    lang = lang if lang in SUPPORTED_LANGS else FALLBACK_LANG
+    args = {name: str(value) for name, value in kwargs.items()}
+    for candidate in (lang, FALLBACK_LANG):
+        text = _format(candidate, key, args)
+        if text is not None:
+            return text
+    return key
