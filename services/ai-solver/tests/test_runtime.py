@@ -21,6 +21,10 @@ from tezmath_ai_solver.shared import db, observability
 TOKEN = "123456789:AAEhBOweik6ad9cxl2dYqHcW3Ut6vnsM3Q"
 
 
+async def _db_ok() -> bool:
+    return True
+
+
 class _Signal:
     def __init__(self, event: asyncio.Event) -> None:
         self._event = event
@@ -54,14 +58,14 @@ async def test_heartbeat_pings_healthchecks_until_cancelled(monkeypatch: pytest.
     try:
         monkeypatch.setattr(health, "HC_BASE", f"http://127.0.0.1:{server.port}")
         monkeypatch.setattr(health, "HEARTBEAT_INTERVAL_S", 0.01)
-        task = asyncio.create_task(health.heartbeat_loop("KEY", "slug"))
+        task = asyncio.create_task(health.heartbeat_loop("KEY", "slug", check_db=_db_ok))
         await enough.wait()
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
     finally:
         await server.close()
-    assert hits[0] == "/KEY/slug?create=1"
+    assert "/KEY/slug?create=1" in hits
 
 
 async def test_heartbeat_survives_unreachable_healthchecks(monkeypatch: pytest.MonkeyPatch):
@@ -69,7 +73,7 @@ async def test_heartbeat_survives_unreachable_healthchecks(monkeypatch: pytest.M
     monkeypatch.setattr(health, "HC_BASE", "http://127.0.0.1:1")
     monkeypatch.setattr(health, "HEARTBEAT_INTERVAL_S", 0.01)
     monkeypatch.setattr(health, "logger", _Signal(warned))
-    task = asyncio.create_task(health.heartbeat_loop("KEY", "slug"))
+    task = asyncio.create_task(health.heartbeat_loop("KEY", "slug", check_db=_db_ok))
     await asyncio.wait_for(warned.wait(), 5)
     assert not task.done()
     task.cancel()
@@ -167,7 +171,7 @@ async def test_main_wires_probes_heartbeat_and_queue(monkeypatch: pytest.MonkeyP
     async def fake_connect(_url: str) -> FakeConnection:
         return FakeConnection()
 
-    async def fake_heartbeat(key: str, slug: str) -> None:
+    async def fake_heartbeat(key: str | None, slug: str, *, check_db: object, **_: object) -> None:
         await asyncio.Event().wait()
 
     monkeypatch.setattr(worker.aio_pika, "connect_robust", fake_connect)

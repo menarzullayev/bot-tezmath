@@ -14,7 +14,7 @@ from tezmath_ai_solver.modules.solving.application.fallback import FallbackSolve
 from tezmath_ai_solver.modules.solving.infrastructure.claude import ClaudeSolver
 from tezmath_ai_solver.modules.solving.infrastructure.renderer_client import render_latex
 from tezmath_ai_solver.runtime import health
-from tezmath_ai_solver.shared import observability
+from tezmath_ai_solver.shared import db, observability
 from tezmath_ai_solver.shared.config import get_settings
 from tezmath_ai_solver.shared.db import get_engine
 from tezmath_ai_solver.shared.schema import solutions
@@ -122,12 +122,12 @@ async def process_task(message: AbstractIncomingMessage) -> None:
 
 
 async def main() -> None:
-    runner = await health.serve(settings.health_port)
-    heartbeat = None
-    if settings.hc_ping_key and settings.hc_slug:
-        heartbeat = asyncio.create_task(
-            health.heartbeat_loop(settings.hc_ping_key, settings.hc_slug)
+    runner = await health.start_probes(settings.health_port)
+    heartbeat = asyncio.create_task(
+        health.heartbeat_loop(
+            settings.hc_ping_key or None, settings.hc_slug, check_db=db.check_live
         )
+    )
     logger.info("AI Solver worker starting...")
 
     connection = await aio_pika.connect_robust(settings.rabbitmq_url)
@@ -142,8 +142,9 @@ async def main() -> None:
         await asyncio.Future()  # run forever
     finally:
         if heartbeat is not None:
-            heartbeat.cancel()
-        await runner.cleanup()
+            await health.stop_heartbeat(heartbeat)
+        if runner is not None:
+            await runner.cleanup()
 
 
 if __name__ == "__main__":

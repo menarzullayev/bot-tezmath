@@ -1,8 +1,10 @@
+import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 
+from tezmath_renderer.modules.rendering.infrastructure import s3
 from tezmath_renderer.presentation.api.render import router
 from tezmath_renderer.runtime import probes
 from tezmath_renderer.shared import observability
@@ -12,12 +14,18 @@ from tezmath_renderer.shared.context_asgi import RequestLogContext
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    # Probes on loopback in the uvicorn loop; ready once startup completes (no database here).
-    runner = await probes.serve(get_settings().probe_port)
-    observability.mark_ready()
+    # Probes and the heartbeat share uvicorn's loop; probes are on loopback only (0008.22).
+    settings = get_settings()
+    runner = await probes.start_probes(settings.probe_port)
+    heartbeat = asyncio.create_task(
+        probes.heartbeat_loop(
+            settings.hc_ping_key or None, settings.hc_slug, check_db=s3.check_live
+        )
+    )
     yield
-    observability.mark_not_ready()
-    await runner.cleanup()
+    await probes.stop_heartbeat(heartbeat)
+    if runner is not None:
+        await runner.cleanup()
 
 
 observability.configure_logging()

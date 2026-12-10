@@ -1800,6 +1800,7 @@ source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
     { name = "boto3" },
+    { name = "botocore" },
     { name = "fastapi" },
     { name = "matplotlib" },
     { name = "prometheus-client" },
@@ -1831,6 +1832,7 @@ dev = [
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.5,<4" },
     { name = "boto3", specifier = ">=1.44.13,<2" },
+    { name = "botocore", specifier = "==1.44.19" },
     { name = "fastapi", specifier = ">=0.165.2,<0.166" },
     { name = "matplotlib", specifier = ">=3.11.2,<4" },
     { name = "prometheus-client", specifier = ">=0.26.0,<0.27" },
