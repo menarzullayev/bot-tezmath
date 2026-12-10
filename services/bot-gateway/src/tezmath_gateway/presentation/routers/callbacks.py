@@ -17,7 +17,7 @@ from aiogram.types import (
 from tezmath_gateway.modules.premium.domain.ports import PREMIUM_PRICE_UZS
 from tezmath_gateway.presentation.auth import authorize_user
 from tezmath_gateway.presentation.container import Container
-from tezmath_gateway.presentation.i18n import t
+from tezmath_gateway.presentation.i18n import t, ui_lang
 from tezmath_gateway.presentation.keyboards import language_keyboard, main_menu_keyboard
 from tezmath_gateway.presentation.routers.commands import send_history, send_premium, send_profile
 
@@ -50,12 +50,7 @@ async def menu_callback_handler(callback: CallbackQuery, container: Container) -
         )
 
     elif action == "solve":
-        msg = (
-            "✏️ Masalangizni yozing yoki rasm yuboring:"
-            if lang == "uz"
-            else "✏️ Напишите задачу или отправьте фото:"
-        )
-        await message.edit_text(msg)
+        await message.edit_text(t(ui_lang(lang), "solve_prompt"))
 
     elif action == "profile":
         await send_profile(message, user, container)
@@ -67,12 +62,11 @@ async def menu_callback_handler(callback: CallbackQuery, container: Container) -
         await send_history(message, user, container)
 
     elif action == "settings":
-        msg = (
-            "⚙️ *Sozlamalar*\n\nTilni tanlang:"
-            if lang == "uz"
-            else "⚙️ *Настройки*\n\nВыберите язык:"
+        await message.edit_text(
+            t(ui_lang(lang), "settings_prompt"),
+            parse_mode="Markdown",
+            reply_markup=language_keyboard(),
         )
-        await message.edit_text(msg, parse_mode="Markdown", reply_markup=language_keyboard())
 
     elif action.startswith("lang:"):
         new_lang = action.split(":")[1]
@@ -101,7 +95,7 @@ async def rating_callback_handler(callback: CallbackQuery, container: Container)
     await container.solutions.rate(solution_id, user["id"], stars)
 
     lang = user.get("language", "uz")
-    msg = f"⭐ {'Rahmat!' if lang == 'uz' else 'Спасибо!'} ({stars}/5)"
+    msg = t(ui_lang(lang), "rating_thanks", stars=str(stars))
     await callback.answer(msg)
 
     message = _message_of(callback)
@@ -138,13 +132,9 @@ async def payment_callback_handler(callback: CallbackQuery, container: Container
 async def _handle_stars_payment(
     callback: CallbackQuery, message: Message, user: dict[str, Any], lang: str, period: str
 ) -> None:
-    title = "TezMath Premium (1 oy)" if lang == "uz" else "TezMath Premium (1 мес)"
-    description = (
-        "Cheksiz masala yechish, tez javob, LaTeX render"
-        if lang == "uz"
-        else "Безлимитные задачи, быстрые ответы, LaTeX рендеринг"
-    )
-    prices = [LabeledPrice(label="Premium", amount=150)]  # Telegram Stars
+    title = t(ui_lang(lang), "invoice_title")
+    description = t(ui_lang(lang), "invoice_description")
+    prices = [LabeledPrice(label=t(lang, "invoice_price_label"), amount=150)]  # Telegram Stars
 
     try:
         bot = callback.bot
@@ -183,13 +173,9 @@ async def _handle_card_payment(
         await message.reply(t(lang, "error"))
         return
 
-    label = "💳 To'lov sahifasi" if lang == "uz" else "💳 Страница оплаты"
+    label = t(ui_lang(lang), "card_button")
     kb = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text=label, url=order["payment_url"])]]
     )
-    msg = (
-        "💎 Premium olinmoqda...\n\n🔗 To'lov havolasi tayyor.\n⏱ Muddat: 15 daqiqa"
-        if lang == "uz"
-        else "💎 Оформление Premium...\n\n🔗 Ссылка на оплату готова.\n⏱ Действует: 15 минут"
-    )
+    msg = t(ui_lang(lang), "card_message")
     await message.reply(msg, reply_markup=kb)

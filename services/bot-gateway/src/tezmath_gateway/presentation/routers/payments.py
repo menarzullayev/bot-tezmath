@@ -5,6 +5,7 @@ from aiogram.types import Message, PreCheckoutQuery
 
 from tezmath_gateway.presentation.auth import authorize_user
 from tezmath_gateway.presentation.container import Container
+from tezmath_gateway.presentation.i18n import t, ui_lang
 
 router = Router(name="payments")
 
@@ -31,9 +32,4 @@ async def successful_payment_handler(message: Message, container: Container) -> 
         user["id"], months=1, method="stars", amount=payment.total_amount
     )
 
-    msg = (
-        "🎉 *Premium faollashtirildi!*\n\n✨ Endi siz cheksiz masala yechishingiz mumkin!"
-        if lang == "uz"
-        else "🎉 *Premium активирован!*\n\n✨ Теперь вы можете решать неограниченное количество задач!"
-    )
-    await message.reply(msg, parse_mode="Markdown")
+    await message.reply(t(ui_lang(lang), "premium_activated"), parse_mode="Markdown")

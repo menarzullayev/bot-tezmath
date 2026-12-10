@@ -1,45 +1,31 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from tezmath_gateway.presentation.i18n import t, ui_lang
+
 
 def main_menu_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
-    buttons = {
-        "uz": [
-            [InlineKeyboardButton(text="📐 Masala yechish", callback_data="menu:solve")],
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=t(lang, "kb_solve"), callback_data="menu:solve")],
             [
-                InlineKeyboardButton(text="👤 Profil", callback_data="menu:profile"),
-                InlineKeyboardButton(text="💎 Premium", callback_data="menu:premium"),
+                InlineKeyboardButton(text=t(lang, "kb_profile"), callback_data="menu:profile"),
+                InlineKeyboardButton(text=t(lang, "kb_premium"), callback_data="menu:premium"),
             ],
             [
-                InlineKeyboardButton(text="📜 Tarix", callback_data="menu:history"),
-                InlineKeyboardButton(text="⚙️ Sozlamalar", callback_data="menu:settings"),
+                InlineKeyboardButton(text=t(lang, "kb_history"), callback_data="menu:history"),
+                InlineKeyboardButton(text=t(lang, "kb_settings"), callback_data="menu:settings"),
             ],
-        ],
-        "ru": [
-            [InlineKeyboardButton(text="📐 Решить задачу", callback_data="menu:solve")],
-            [
-                InlineKeyboardButton(text="👤 Профиль", callback_data="menu:profile"),
-                InlineKeyboardButton(text="💎 Premium", callback_data="menu:premium"),
-            ],
-            [
-                InlineKeyboardButton(text="📜 История", callback_data="menu:history"),
-                InlineKeyboardButton(text="⚙️ Настройки", callback_data="menu:settings"),
-            ],
-        ],
-    }
-    return InlineKeyboardMarkup(inline_keyboard=buttons.get(lang, buttons["uz"]))
+        ]
+    )
 
 
 def premium_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="💳 Payme", callback_data="pay:payme:monthly")],
-            [InlineKeyboardButton(text="💳 Click", callback_data="pay:click:monthly")],
-            [InlineKeyboardButton(text="⭐ Telegram Stars", callback_data="pay:stars:monthly")],
-            [
-                InlineKeyboardButton(
-                    text="🔙 Orqaga" if lang == "uz" else "🔙 Назад", callback_data="menu:main"
-                )
-            ],
+            [InlineKeyboardButton(text=t(lang, "kb_pay_payme"), callback_data="pay:payme:monthly")],
+            [InlineKeyboardButton(text=t(lang, "kb_pay_click"), callback_data="pay:click:monthly")],
+            [InlineKeyboardButton(text=t(lang, "kb_pay_stars"), callback_data="pay:stars:monthly")],
+            [InlineKeyboardButton(text=t(ui_lang(lang), "kb_back"), callback_data="menu:main")],
         ]
     )
 
@@ -62,8 +48,8 @@ def language_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="🇺🇿 O'zbek", callback_data="menu:lang:uz"),
-                InlineKeyboardButton(text="🇷🇺 Русский", callback_data="menu:lang:ru"),
+                InlineKeyboardButton(text=t("uz", "kb_lang_uz"), callback_data="menu:lang:uz"),
+                InlineKeyboardButton(text=t("uz", "kb_lang_ru"), callback_data="menu:lang:ru"),
             ]
         ]
     )

@@ -25,3 +25,70 @@ choose_language = 🌐 Выберите язык:
 settings_saved = ✅ Настройки сохранены.
 processing_photo = ⏳ Читаю фото и решаю задачу...
 photo_too_large = ❌ Фото слишком большое (max 10MB). Отправьте меньшее.
+
+# Added in the Fluent move of the user texts (0007). Placeholders are Fluent variables.
+kb_solve = 📐 Решить задачу
+kb_profile = 👤 Профиль
+kb_premium = 💎 Premium
+kb_history = 📜 История
+kb_settings = ⚙️ Настройки
+kb_back = 🔙 Назад
+kb_pay_payme = 💳 Payme
+kb_pay_click = 💳 Click
+kb_pay_stars = ⭐ Telegram Stars
+kb_lang_uz = 🇺🇿 O'zbek
+kb_lang_ru = 🇷🇺 Русский
+solve_prompt = ✏️ Напишите задачу или отправьте фото:
+settings_prompt = ⚙️ *Настройки*
+
+    Выберите язык:
+rating_thanks = ⭐ Спасибо! ({ $stars }/5)
+tier_premium = Premium ✨
+tier_free = Бесплатный
+profile_text = 👤 *Ваш профиль*
+
+    🆔 ID: `{ $telegram_id }`
+    👤 Имя: { $name }
+    💎 Тип: { $tier }
+
+    📊 *Статистика:*
+    ✅ Всего решений: { $total }
+    ⭐ Средний рейтинг: { $avg }
+    📅 Осталось сегодня: { $remaining }/{ $limit }
+
+    📅 Дата регистрации: { $joined }
+premium_active = ✨ Вы уже *Premium* пользователь!
+
+    📅 Истекает: { $sub_end }
+premium_offer = 💎 *TezMath Premium*
+
+    ✅ Неограниченное решение задач
+    ✅ Быстрый ответ (1 секунда)
+    ✅ Отправка фото задач
+    ✅ История решений (1 год)
+    ✅ Решения с LaTeX рендерингом
+
+    💰 Цена: *{ $price } UZS/мес*
+
+    Выберите способ оплаты:
+premium_activated = 🎉 *Premium активирован!*
+
+    ✨ Теперь вы можете решать неограниченное количество задач!
+history_empty = 📜 У вас ещё нет решений.
+history_header = 📜 *Последние решения:*
+history_item = 🔢 `{ $preview }`
+    📅 { $created }
+invoice_title = TezMath Premium (1 мес)
+invoice_description = Безлимитные задачи, быстрые ответы, LaTeX рендеринг
+invoice_price_label = Premium
+card_button = 💳 Страница оплаты
+card_message = 💎 Оформление Premium...
+
+    🔗 Ссылка на оплату готова.
+    ⏱ Действует: 15 минут
+admin_denied = ⛔ Access denied.
+usage_broadcast = Usage: /broadcast <message>
+broadcast_queued = ✅ Broadcast queued: job_id={ $job_id }
+usage_ban = Usage: /ban <telegram_id>
+ban_invalid = ❌ Invalid telegram_id
+ban_done = ✅ User { $target_id } banned.

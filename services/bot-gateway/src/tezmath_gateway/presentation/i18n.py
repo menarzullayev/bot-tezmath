@@ -52,3 +52,9 @@ def t(lang: str, key: str, **kwargs: object) -> str:
         if text is not None:
             return text
     return key
+
+
+def ui_lang(lang: str) -> str:
+    """For texts that used to have only an `uz` and an `else` (Russian) branch: any language other
+    than uz still gets the Russian text, as before (the golden record keeps this; see the PR)."""
+    return "uz" if lang == "uz" else "ru"
