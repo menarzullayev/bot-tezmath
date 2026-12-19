@@ -5,7 +5,7 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.165.2,<0.166",
     "pydantic>=2.14.4,<3",
-    "uvicorn[standard]>=0.56.0,<0.57",
+    "uvicorn[standard]>=0.58.0,<0.59",
     "sqlalchemy[asyncio]>=2.1.10,<3",
     "alembic>=1.20.1,<2",
     "asyncpg>=0.32.0,<0.33",  # loaded by name from DATABASE_URL (0008.43)
